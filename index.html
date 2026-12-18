@@ -398,10 +398,16 @@
     </div>
 
     <div id="registerModal" class="modal hidden">
-        <div class="modal-content">
+        <div class="modal-content register-content">
             <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
-            <img class="mascot modal-mascot" src="assets/img/sehriyo/smart.webp" alt="" width="92" height="129">
-            <h2 class="modal-centered-title" data-i18n="registerTitle">Регистрация</h2>
+            <div class="register-head">
+                <img class="mascot" src="assets/img/sehriyo/smart.webp" alt="" width="64" height="90">
+                <div>
+                    <h2 data-i18n="registerTitle">Регистрация</h2>
+                    <p class="modal-hint">Аккаунт нужен, чтобы попасть в таблицу лидеров своего класса.</p>
+                </div>
+            </div>
+            <div class="form-grid">
             <div class="profile-section">
                 <label for="regNicknameInput" data-i18n="nickname">Имя</label>
                 <input type="text" id="regNicknameInput" maxlength="30" autocomplete="nickname" placeholder="Имя игрока">
@@ -410,7 +416,7 @@
                 <label for="regLoginInput">Логин (латиница, цифры, _)</label>
                 <input type="text" id="regLoginInput" maxlength="30" autocomplete="username" autocapitalize="off" placeholder="login">
             </div>
-            <div class="profile-section">
+            <div class="profile-section form-wide">
                 <label for="regClassNumber" data-i18n="class">Класс</label>
                 <div class="class-selector">
                     <select id="regClassNumber"></select>
@@ -427,6 +433,7 @@
             <div class="profile-section">
                 <label for="regPasswordConfirmInput" data-i18n="confirmPassword">Повторите пароль</label>
                 <input type="password" id="regPasswordConfirmInput" placeholder="******" autocomplete="new-password">
+            </div>
             </div>
             <div id="registerError" class="warning hidden" role="alert"></div>
             <button id="performRegisterBtn" type="button" class="btn-save-profile" data-i18n="registerAction">Зарегистрироваться</button>
@@ -551,8 +558,7 @@
         <div class="modal-content about-modal-content">
             <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
             <div class="about-hero">
-                <img src="assets/img/sehriyo/emblem.webp" alt="SEHRIYO" width="74" height="74">
-                <img class="mascot" src="assets/img/sehriyo/reading.webp" alt="" width="84" height="100">
+                <img class="mascot" src="assets/img/sehriyo/reading.webp" alt="" width="110" height="131">
             </div>
             <h2 class="modal-centered-title" data-i18n="aboutUsTitle">О НАС</h2>
             <div class="about-content">

@@ -162,12 +162,12 @@ const RU = {
     loadError: 'Ошибка загрузки',
 
     // О нас
-    founders: 'Основатель',
-    foundersText: 'Хашимов Умар 9В',
+    founders: 'Руководитель проекта',
+    foundersText: 'Хашимов Умар',
     programmers: 'Программисты',
-    programmersText: 'Муродходжаев Муслим 9В\nЛаптев Егор 9В\nАсходжаев Саидамир 9Д',
+    programmersText: 'Муродходжаев Муслим\nЛаптев Егор\nАсходжаев Саидамир',
     betaTesters: 'Бета-тестеры',
-    betaTestersText: 'Нозимов Абдурахмон 9В\nМухаммад Али 9В\nАбраров Артур 8А',
+    betaTestersText: 'Нозимов Абдурахмон\nМухаммад Али\nАбраров Артур',
     specialThanks: 'Отдельное спасибо',
     specialThanksText: 'Незаметдинов Гайрат'
 };
