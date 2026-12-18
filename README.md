@@ -35,6 +35,7 @@ assets/
   music/, img/
 supabase/schema.sql        таблицы, RLS и RPC для Supabase
 tools/build-geojson.py     сборка облегчённой карты из Natural Earth
+tools/build-map-labels.mjs точки русских подписей стран (запускать после build-geojson.py)
 ```
 
 Оформление сделано по дизайн-системе SEHRIYO: Ubuntu для заголовков, Inter для текста, светлый фон, цвета бренда (красный, оранжевый, жёлтый, зелёный) и маскот.

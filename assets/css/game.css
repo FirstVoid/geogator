@@ -250,6 +250,57 @@
     color: rgba(102, 107, 122, 0.6);
 }
 
+/* Подписи стран (свои, без тайлов). Видны только с того зума, где помещаются. */
+.country-label {
+    background: transparent;
+    border: none;
+    pointer-events: none;
+}
+
+.country-label div {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 120px;
+    width: max-content;
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: rgba(0, 0, 43, 0.62);
+    /* обводка цветом суши — текст читается и поверх границ */
+    text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff;
+}
+
+#map[data-zoom="5"] .country-label div,
+#map[data-zoom="6"] .country-label div,
+#map[data-zoom="7"] .country-label div,
+#map[data-zoom="8"] .country-label div {
+    font-size: 12px;
+}
+
+#map[data-zoom="2"] .lz-3,
+#map[data-zoom="2"] .lz-4,
+#map[data-zoom="2"] .lz-5,
+#map[data-zoom="2"] .lz-6,
+#map[data-zoom="2"] .lz-7,
+#map[data-zoom="3"] .lz-4,
+#map[data-zoom="3"] .lz-5,
+#map[data-zoom="3"] .lz-6,
+#map[data-zoom="3"] .lz-7,
+#map[data-zoom="4"] .lz-5,
+#map[data-zoom="4"] .lz-6,
+#map[data-zoom="4"] .lz-7,
+#map[data-zoom="5"] .lz-6,
+#map[data-zoom="5"] .lz-7,
+#map[data-zoom="6"] .lz-7 {
+    display: none;
+}
+
 /* ---------- Панель вопроса ---------- */
 
 .game-question {

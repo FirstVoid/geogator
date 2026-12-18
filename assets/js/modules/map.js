@@ -3,9 +3,12 @@ import { DIFFICULTY_CONFIG, CONTINENT_VIEWS, PALETTE } from '../data/constants.j
 import { countryByCode } from '../data/countries.js';
 import { $ } from '../utils.js';
 
-// Подложка карты не нужна: сушу рисуем сами из облегчённого GeoJSON (плоский стиль SEHRIYO).
-// Тайлы подписей (светлые) подключаются только на лёгких уровнях.
-const TILE_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+// Карта целиком своя: суша и подписи строятся из assets/json/countries.geo.json,
+// который загружается один раз. Во время игры карта ничего не скачивает,
+// поэтому при перелётах видна сразу.
+// Точки подписей (lp) и зум, с которого подпись помещается (lz), считает tools/build-map-labels.mjs.
+
+const FLY_DURATION = 0.8;   // секунды перелёта к стране
 
 const BORDER_STYLE = {
     className: 'country-polygon', fillColor: PALETTE.paper, fillOpacity: 1,
@@ -52,7 +55,7 @@ export const MapMixin = {
             });
             this.map = map;
             this.layers = {
-                labels: L.tileLayer(TILE_LABELS, { maxZoom: 8, pane: 'shadowPane' }),
+                labels: L.layerGroup(),  // русские подписи стран (лёгкие уровни)
                 boundaries: null,
                 most: null,
                 countries: new Map(),   // ISO-код → слой страны
@@ -60,6 +63,12 @@ export const MapMixin = {
                 highlighted: new Set()
             };
             this.addCustomLabels();
+            // Слой подписей стран — над сушей, но не перехватывает клики.
+            map.createPane('countryLabels').style.zIndex = 450;
+            // Подписи прячутся/появляются по зуму через атрибут data-zoom и CSS.
+            const syncZoom = () => { map.getContainer().dataset.zoom = Math.floor(map.getZoom()); };
+            map.on('zoom', syncZoom);
+            syncZoom();
 
             const [countries, most] = await Promise.all([
                 fetchJson('assets/json/countries.geo.json'),
@@ -82,6 +91,7 @@ export const MapMixin = {
                 if (!countryByCode(code)) return;
                 layer.countryCode = code;
                 this.layers.countries.set(code, layer);
+                this.addCountryLabel(code, feature.properties);
 
                 layer.on('mouseover', () => {
                     if (!this.isMapAnswerMode('countryByCapital') || this.layers.highlighted.has(layer)) return;
@@ -118,6 +128,19 @@ export const MapMixin = {
                 });
             }
         });
+    },
+
+    /** Подпись страны по-русски в её визуальном центре. */
+    addCountryLabel(code, { lp, lz }) {
+        if (!lp) return;
+        const div = document.createElement('div');
+        div.textContent = countryByCode(code);
+        L.marker(lp, {
+            pane: 'countryLabels',
+            interactive: false,
+            keyboard: false,
+            icon: L.divIcon({ className: `country-label lz-${lz}`, html: div, iconSize: [0, 0] })
+        }).addTo(this.layers.labels);
     },
 
     addCustomLabels() {
@@ -190,12 +213,32 @@ export const MapMixin = {
             const bounds = layer.getBounds();
             if (bounds.isValid()) {
                 try {
-                    this.map.flyToBounds(bounds, { padding: [50, 50], maxZoom: 5, duration: 1.5 });
+                    this.moveToBounds(bounds);
                 } catch (e) {
                     console.warn('flyToBounds:', e);
                 }
             }
         }
+    },
+
+    /**
+     * Плавно показывает область. Если она уже на экране и масштаб почти тот же —
+     * только сдвиг/приближение без «отлёта» назад; иначе короткий перелёт.
+     */
+    moveToBounds(bounds) {
+        const map = this.map;
+        const padding = L.point(50, 50);
+        const zoom = Math.min(5, map.getBoundsZoom(bounds, false, padding));
+        const near = map.getBounds().contains(bounds) && Math.abs(map.getZoom() - zoom) <= 1;
+        if (near) map.fitBounds(bounds, { padding, maxZoom: 5, animate: true, duration: 0.5 });
+        else map.flyToBounds(bounds, { padding, maxZoom: 5, duration: FLY_DURATION });
+    },
+
+    flyToPoint(latlng, zoom) {
+        if (!this.map) return;
+        const near = this.map.getBounds().contains(latlng) && Math.abs(this.map.getZoom() - zoom) <= 1;
+        if (near) this.map.setView(latlng, zoom, { animate: true, duration: 0.5 });
+        else this.map.flyTo(latlng, zoom, { duration: FLY_DURATION });
     },
 
     highlightMost(id, color) {
@@ -209,7 +252,7 @@ export const MapMixin = {
 
     flyToContinent(continent) {
         const view = CONTINENT_VIEWS[continent];
-        if (this.map && view) this.map.flyTo(view.center, view.zoom, { duration: 1.5 });
+        if (view) this.flyToPoint(view.center, view.zoom);
     },
 
     resetMapHighlights() {

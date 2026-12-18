@@ -403,7 +403,7 @@ export const GameMixin = {
         if (!isCorrect) this.highlightMost(id, PALETTE.red);
         const target = this.highlightMost(q.id, PALETTE.green);
         if (target && !isCorrect && DIFFICULTY_CONFIG[this.game.difficulty].zoom) {
-            this.map.flyTo(target.getLatLng(), 5, { duration: 1.5 });
+            this.flyToPoint(target.getLatLng(), 5);
         }
         if (q.fact) setTimeout(() => this.showNotification(`${q.answer}: ${q.fact}`, 'info'), 1200);
         this.scheduleNext(3000);
