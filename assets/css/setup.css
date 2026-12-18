@@ -1,0 +1,394 @@
+/* =========================================================
+   Экран «Новая игра»
+   ========================================================= */
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 8px 18px;
+    margin-bottom: 18px;
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    border: 2px solid var(--line);
+    color: var(--ink);
+    font-weight: 600;
+    transition: border-color var(--ease);
+}
+
+.back-btn:hover {
+    border-color: var(--ink);
+}
+
+.setup-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.setup-head .screen-title {
+    margin-bottom: 6px;
+}
+
+.setup-head p {
+    color: var(--muted);
+    margin-bottom: 24px;
+}
+
+.setup-head .mascot {
+    width: 120px;
+    margin-bottom: -8px;
+    flex-shrink: 0;
+}
+
+.setup-content {
+    display: grid;
+    gap: 18px;
+}
+
+.setup-section {
+    padding: 22px;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    border: 2px solid var(--line);
+    box-shadow: var(--lift);
+}
+
+.setup-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    font-size: 1.1rem;
+    letter-spacing: 0.02em;
+}
+
+.setup-section h3 i {
+    color: var(--red);
+}
+
+/* Сложность */
+.difficulty-selector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.diff-arrow {
+    width: 48px;
+    min-height: 48px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.diff-label {
+    min-width: 190px;
+    padding: 10px 20px;
+    border-radius: var(--radius-pill);
+    background: var(--orange);
+    color: var(--ink);
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-align: center;
+    transition: background var(--ease), color var(--ease);
+}
+
+.diff-label[data-diff="easy"] { background: var(--green); color: var(--white); }
+.diff-label[data-diff="normal"] { background: var(--orange); color: var(--ink); }
+.diff-label[data-diff="hard"] { background: var(--vermilion); color: var(--white); }
+.diff-label[data-diff="extreme"] { background: var(--ink); color: var(--yellow); }
+
+/* Общий вид выбираемых плиток */
+.continent-option,
+.mode-option,
+.question-option,
+.timer-option {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+}
+
+.continent-option input,
+.mode-option input,
+.question-option input,
+.timer-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Регионы */
+.continents-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.continent-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    border: 2px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 600;
+    transition: border-color var(--ease), background var(--ease);
+}
+
+.continent-card i {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--white);
+    border: 2px solid var(--line);
+    color: var(--muted);
+    font-size: 1.1rem;
+    transition: background var(--ease), color var(--ease), border-color var(--ease);
+}
+
+.continent-option:hover .continent-card {
+    border-color: var(--line-dark);
+}
+
+.continent-option input:checked + .continent-card {
+    background: var(--white);
+    border-color: var(--ink);
+}
+
+.continent-option input:checked + .continent-card i {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--white);
+}
+
+.continent-option input:focus-visible + .continent-card,
+.mode-option input:focus-visible + .mode-card,
+.question-option input:focus-visible ~ span,
+.timer-option input:focus-visible + span {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+}
+
+/* Режимы */
+.game-mode-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.mode-card {
+    height: 100%;
+    padding: 16px;
+    border-radius: var(--radius);
+    border: 2px solid var(--line);
+    background: var(--paper);
+    transition: border-color var(--ease), background var(--ease), transform var(--ease);
+}
+
+.mode-card i {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 12px;
+    border-radius: 14px;
+    font-size: 1.25rem;
+    color: var(--white);
+}
+
+.mode-option:nth-child(1) .mode-card i { background: var(--red); }
+.mode-option:nth-child(2) .mode-card i { background: var(--green); }
+.mode-option:nth-child(3) .mode-card i { background: var(--orange); color: var(--ink); }
+.mode-option:nth-child(4) .mode-card i { background: var(--yellow); color: var(--ink); }
+
+.mode-card h4 {
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+}
+
+.mode-card p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.4;
+}
+
+.mode-option:hover .mode-card {
+    border-color: var(--line-dark);
+}
+
+.mode-option input:checked + .mode-card {
+    background: var(--white);
+    border-color: var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+    transform: translateY(-2px);
+}
+
+/* Вопросы и таймер */
+.questions-options,
+.timer-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.question-option {
+    flex: 1 1 90px;
+}
+
+.question-option span,
+.timer-option span {
+    display: block;
+    border-radius: var(--radius);
+    border: 2px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    text-align: center;
+    transition: background var(--ease), border-color var(--ease), color var(--ease);
+}
+
+.question-option span {
+    padding: 12px 8px 28px;
+    font-size: 1.4rem;
+}
+
+.question-option small {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.timer-option {
+    flex: 1 1 80px;
+}
+
+.timer-option span {
+    padding: 14px 10px;
+    font-size: 1.15rem;
+}
+
+.question-option:hover span,
+.timer-option:hover span {
+    border-color: var(--line-dark);
+}
+
+.question-option input:checked ~ span,
+.timer-option input:checked + span {
+    background: var(--yellow);
+    border-color: var(--ink);
+}
+
+/* Кнопка старта */
+.btn-start {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 68px;
+    margin-top: 6px;
+    border-radius: var(--radius-lg);
+    background: var(--red);
+    color: var(--white);
+    box-shadow: 0 6px 0 var(--red-dark);
+    font-family: var(--font-heading);
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    transition: transform var(--ease), box-shadow var(--ease), background var(--ease);
+}
+
+.btn-start:hover {
+    background: #DC3531;
+}
+
+.btn-start:active {
+    transform: translateY(5px);
+    box-shadow: 0 1px 0 var(--red-dark);
+}
+
+@media (max-width: 900px) {
+    .game-mode-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .setup-head .mascot {
+        width: 84px;
+    }
+
+    .setup-section {
+        padding: 16px;
+    }
+
+    .continents-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .continent-card {
+        min-height: 52px;
+        padding: 8px 10px;
+        font-size: 0.9rem;
+        gap: 8px;
+    }
+
+    .continent-card i {
+        width: 30px;
+        height: 30px;
+        font-size: 0.95rem;
+    }
+
+    .game-mode-options {
+        gap: 8px;
+    }
+
+    .mode-card {
+        padding: 12px;
+    }
+
+    .mode-card i {
+        width: 38px;
+        height: 38px;
+        font-size: 1.05rem;
+        margin-bottom: 8px;
+    }
+
+    .mode-card h4 {
+        font-size: 0.95rem;
+    }
+
+    .mode-card p {
+        font-size: 0.78rem;
+    }
+
+    .diff-label {
+        min-width: 150px;
+        font-size: 1.1rem;
+    }
+
+    .question-option {
+        flex-basis: 60px;
+    }
+
+    .question-option span {
+        font-size: 1.15rem;
+    }
+}

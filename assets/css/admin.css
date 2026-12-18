@@ -1,233 +1,289 @@
-/* === ROLE MENU & CLASS SELECTOR (v13.2) === */
+/* =========================================================
+   Панели ролей: тестер, учитель, админ
+   ========================================================= */
 
-/* === ROLE DASHBOARD STYLES === */
-
-.role-content {
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
+.role-modal-content {
+    width: min(620px, 100%);
 }
 
-/* Tester: Toggles */
+#roleModalTitle {
+    font-size: 1.5rem;
+    margin-bottom: 18px;
+}
+
+#roleModalTitle[data-role="admin"] i { color: var(--red); }
+#roleModalTitle[data-role="teacher"] i { color: var(--green); }
+#roleModalTitle[data-role="tester"] i { color: var(--orange-dark); }
+
+.role-content {
+    display: grid;
+    gap: 14px;
+}
+
+.role-block {
+    padding: 16px;
+    border-radius: var(--radius);
+    background: var(--paper);
+    border: 2px solid var(--line);
+}
+
+.role-section-title,
+.admin-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--ink);
+}
+
+/* Переключатель «подсветка ответов» */
 .toggle-container {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 0;
+    gap: 14px;
+    margin: 0;
+    cursor: pointer;
 }
 
 .toggle-label {
-    color: rgba(255, 255, 255, 0.9);
-    font-weight: 500;
+    font-weight: 600;
 }
 
-.toggle-switch {
+.toggle-switch,
+.admin-toggle-input {
+    appearance: none;
     position: relative;
     width: 50px;
-    height: 26px;
-    -webkit-appearance: none;
-    appearance: none;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    outline: none;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    background: var(--line-dark);
     cursor: pointer;
-    transition: 0.3s;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: background var(--ease);
 }
 
-.toggle-switch:checked {
-    background: var(--success-color);
-    border-color: var(--success-color);
-}
-
-.toggle-switch::before {
+.toggle-switch::before,
+.admin-toggle-input::before {
     content: '';
     position: absolute;
-    width: 20px;
-    height: 20px;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
-    top: 2px;
-    left: 2px;
-    background: white;
-    transition: 0.3s;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    background: var(--white);
+    transition: transform var(--ease);
 }
 
-.toggle-switch:checked::before {
-    left: 26px;
+.toggle-switch:checked,
+.admin-toggle-input:checked {
+    background: var(--green);
 }
 
-/* Common Role Buttons */
-.btn-role-action {
-    background: rgba(67, 97, 238, 0.2);
-    border: 1px solid var(--primary-color);
-    color: white;
-    padding: 12px;
-    border-radius: 8px;
-    width: 100%;
-    cursor: pointer;
-    font-weight: 600;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 10px;
+.toggle-switch:checked::before,
+.admin-toggle-input:checked::before {
+    transform: translateX(22px);
 }
 
-.btn-role-action:hover {
-    background: var(--primary-color);
-    box-shadow: 0 0 15px rgba(67, 97, 238, 0.4);
+.admin-toggle-input:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
-/* Debug Mode Highlight */
-.debug-correct {
-    border: 2px solid var(--success-color) !important;
-    box-shadow: 0 0 15px rgba(74, 222, 128, 0.6) !important;
-    animation: correctPulse 1.5s infinite;
-}
-
-@keyframes correctPulse {
-    0% { box-shadow: 0 0 5px rgba(74, 222, 128, 0.4); }
-    50% { box-shadow: 0 0 20px rgba(74, 222, 128, 0.8); }
-    100% { box-shadow: 0 0 5px rgba(74, 222, 128, 0.4); }
-}
-
-/* Class Badge in Profile */
-.class-badge {
-    background: rgba(76, 201, 240, 0.2);
-    color: var(--accent-color);
-    border: 1px solid rgba(76, 201, 240, 0.4);
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 0.9em;
-    font-weight: 600;
-    margin-right: 8px;
-    box-shadow: 0 0 10px rgba(76, 201, 240, 0.2);
-    vertical-align: middle;
-    display: inline-block;
-}
-
-/* === TEACHER PANEL STYLES === */
-
-.role-block {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
-    border-radius: 12px;
-    padding: 25px;
-    margin-bottom: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-}
-
-.role-section-title {
-    font-size: 1.3rem;
-    font-weight: 600;
-    color: var(--accent-color);
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-/* School Section Container */
+/* Учитель: классы */
 .school-section {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
+    display: grid;
+    gap: 10px;
 }
 
-/* Horizontal Grade Buttons */
 .grade-buttons {
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
 }
 
-.grade-btn {
-    flex: 1;
-    min-width: 120px;
-    padding: 15px 20px;
-    background: rgba(76, 201, 240, 0.1);
-    border: 2px solid rgba(76, 201, 240, 0.3);
-    border-radius: 10px;
-    color: var(--accent-color);
-    font-weight: 600;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
+.grade-btn,
+.class-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    border: 2px solid var(--line-dark);
+    color: var(--ink);
+    font-weight: 700;
+    transition: background var(--ease), border-color var(--ease);
 }
 
-.grade-btn:hover {
-    background: rgba(76, 201, 240, 0.2);
-    border-color: var(--accent-color);
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(76, 201, 240, 0.3);
+.grade-btn:hover,
+.class-btn:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: var(--yellow);
 }
 
 .grade-btn.active {
-    background: linear-gradient(135deg, rgba(76, 201, 240, 0.3), rgba(67, 97, 238, 0.2));
-    border-color: var(--accent-color);
-   box-shadow: 0 0 20px rgba(76, 201, 240, 0.4);
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--white);
 }
 
-/* Dropdown Letters Container */
+.class-btn.disabled,
+.class-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
 .letters-dropdown {
     display: none;
-    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-    gap: 10px;
-    padding: 15px;
-    background: rgba(15, 23, 42, 0.5);
-    border-radius: 10px;
-    border: 1px solid rgba(76, 201, 240, 0.2);
-    animation: slideDown 0.3s ease;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 8px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    border: 2px dashed var(--line-dark);
 }
 
 .letters-dropdown.show {
     display: grid;
 }
 
-@keyframes slideDown {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+/* Админ: игроки */
+.admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
 
-/* Letter Buttons */
-.class-btn {
-    padding: 12px 16px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-    color: white;
-    font-weight: 500;
+.admin-header .admin-section-title {
+    margin-bottom: 0;
+}
+
+.admin-refresh-btn {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--white);
+    border: 2px solid var(--line-dark);
+    color: var(--ink);
+}
+
+.admin-refresh-btn:hover {
+    border-color: var(--ink);
+    background: var(--yellow);
+}
+
+.admin-search-box {
+    margin: 12px 0;
+}
+
+.admin-players-list {
+    display: grid;
+    gap: 8px;
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+.admin-player-card {
+    display: grid;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    border: 2px solid var(--line);
+}
+
+.admin-player-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.admin-player-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    min-width: 0;
+}
+
+.admin-player-nickname {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.admin-player-login {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.admin-role-select {
+    width: auto;
+    min-height: 36px;
+    padding: 4px 34px 4px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background-position: right 12px center;
+}
+
+.admin-player-stats {
+    display: flex;
+    gap: 14px;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.admin-player-stats i {
+    color: var(--green);
+}
+
+.admin-player-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+}
+
+.admin-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
+}
+
+.admin-toggle-slider {
+    display: none;
+}
+
+.admin-loading,
+.admin-empty,
+.admin-error {
+    padding: 24px;
     text-align: center;
+    color: var(--muted);
 }
 
-.class-btn:hover {
-    background: rgba(74, 222, 128, 0.2);
-    border-color: var(--success-color);
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(74, 222, 128, 0.3);
+.admin-error {
+    color: var(--red);
 }
 
-.class-btn:active {
-    transform: scale(0.98);
+.admin-empty i,
+.admin-error i {
+    font-size: 1.6rem;
+    margin-bottom: 8px;
 }
 
-/* Disabled Letter */
-.class-btn.disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-    pointer-events: none;
-    background: rgba(100, 116, 139, 0.1);
-    border-color: rgba(100, 116, 139, 0.3);
+@media (max-width: 600px) {
+    .admin-player-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
 }

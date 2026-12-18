@@ -162,7 +162,7 @@ export const LeaderboardMixin = {
             const date = game.date ? new Date(game.date).toLocaleDateString('ru-RU') : '—';
             return el('div', { class: 'history-item' },
                 el('div', { class: 'history-info' },
-                    el('span', { class: 'diff-dot', style: `background:${color};box-shadow:0 0 5px ${color}` }),
+                    el('span', { class: 'diff-dot', style: `background:${color}` }),
                     el('span', {},
                         el('span', { class: 'history-mode' }, t(MODE_LABELS[game.mode] || 'all')), ' · ',
                         'Верно: ', el('b', {}, Number(game.correct) || 0),

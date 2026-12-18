@@ -1,449 +1,418 @@
-/* Reset and Base Styles */
-* {
+/* =========================================================
+   Юный Навигатор — дизайн в стиле SEHRIYO
+   Заголовки: Ubuntu. Текст: Inter.
+   Светлый фон, плоские цветные блоки, без свечений и неона.
+   ========================================================= */
+
+:root {
+    /* Основные цвета бренда */
+    --red: #D22B27;
+    --red-dark: #A3201D;
+    --orange: #FFB525;
+    --orange-dark: #D48F0B;
+    --yellow: #FEE900;
+    --yellow-dark: #C9B800;
+    --green: #1D833A;
+    --green-dark: #135C28;
+    --green-bright: #00A900;
+    --vermilion: #E84120;
+    --coral: #FF514F;
+
+    /* Текст и поверхности */
+    --ink: #00002B;
+    --body: #1F2430;
+    --muted: #666B7A;
+    --paper: #FAF7EF;
+    --paper-dark: #F1ECDF;
+    --white: #FFFFFF;
+    --line: #E6E0D0;
+    --line-dark: #CFC7B2;
+
+    /* Цвета состояний */
+    --success: var(--green);
+    --danger: var(--red);
+    --warning: var(--orange);
+
+    --font-heading: 'Ubuntu', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --radius-sm: 10px;
+    --radius: 16px;
+    --radius-lg: 24px;
+    --radius-pill: 999px;
+
+    /* Плоская «ступенька» под карточками и кнопками вместо размытых теней */
+    --lift: 0 4px 0 var(--line);
+    --lift-dark: 0 4px 0 var(--line-dark);
+
+    /* Фирменная полоса из цветов бренда */
+    --stripe: linear-gradient(90deg,
+        var(--red) 0 25%, var(--orange) 25% 50%, var(--yellow) 50% 75%, var(--green) 75% 100%);
+
+    --ease: 0.18s ease;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE/Edge */
 }
 
-/* Hide scrollbar for Chrome, Safari and Opera */
-*::-webkit-scrollbar {
-    display: none;
-}
-
-/* Переменные цветовой палитры и общие настройки */
-:root {
-    /* Основные цвета */
-    --primary-color: #4361ee;
-    --secondary-color: #3a0ca3;
-    --accent-color: #4cc9f0;
-    --success-color: #4ade80;
-    --danger-color: #ef4444;
-    --warning-color: #f59e0b;
-    --light-color: #f8fafc;
-    --dark-color: #1e293b;
-    --gray-color: #64748b;
-    --gray-light: #e2e8f0;
-
-    /* Градиенты для кнопок и фонов */
-    --gradient-primary: linear-gradient(135deg, #4361ee, #3a0ca3);
-    --gradient-success: linear-gradient(135deg, #4ade80, #16a34a);
-    --gradient-warning: linear-gradient(135deg, #f59e0b, #d97706);
-    --gradient-danger: linear-gradient(135deg, #ef4444, #dc2626);
-    --gradient-secondary: linear-gradient(135deg, #4cc9f0, #4895ef);
-
-    /* Общие отступы и тени */
-    --border-radius: 12px;
-    --shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    --transition: all 0.3s ease;
-}
-
-/* Фон страницы с градиентом */
+html,
 body {
-    font-family: 'Poppins', sans-serif;
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    color: white;
-    min-height: 100vh;
-    overflow-x: hidden;
-}
-
-/* Добавляем анимированный градиентный фон (сложный эффект с radial-gradient) */
-body::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
     height: 100%;
-    background:
-        radial-gradient(circle at 20% 80%, rgba(76, 201, 240, 0.15) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, rgba(67, 97, 238, 0.15) 0%, transparent 50%),
-        radial-gradient(circle at 40% 40%, rgba(58, 12, 163, 0.15) 0%, transparent 50%);
-    z-index: -1;
 }
 
-/* Анимации (Keyframes) */
-/* Плавное покачивание (для заголовка) */
-@keyframes float {
-
-    0%,
-    100% {
-        transform: translateY(0) rotate(0deg);
-    }
-
-    50% {
-        transform: translateY(-10px) rotate(2deg);
-    }
+body {
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--body);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow: hidden;
 }
 
-/* Пульсация (для акцентов) */
-@keyframes pulse {
-
-    0%,
-    100% {
-        opacity: 1;
-    }
-
-    50% {
-        opacity: 0.7;
-    }
+h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    color: var(--ink);
+    line-height: 1.15;
+    font-weight: 700;
 }
 
-/* Сдвиг градиента (для живого текста) */
-@keyframes gradientShift {
-
-    0%,
-    100% {
-        background-position: 0% 50%;
-    }
-
-    50% {
-        background-position: 100% 50%;
-    }
+img {
+    max-width: 100%;
+    display: block;
 }
 
-/* Появление экранов */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
 }
 
-@keyframes slideInRight {
-    from {
-        transform: translateX(100%);
-        opacity: 0;
-    }
-
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
+button {
+    cursor: pointer;
+    background: none;
+    border: none;
 }
 
-@keyframes fadeInCountry {
-    from {
-        fill-opacity: 0;
-        stroke-opacity: 0;
-    }
-
-    to {
-        fill-opacity: 0.4;
-        stroke-opacity: 1;
-    }
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
 }
 
-/* Пульсация таймера при малом времени */
-@keyframes timerPulse {
-
-    0%,
-    100% {
-        opacity: 1;
-    }
-
-    50% {
-        opacity: 0.7;
-    }
+a {
+    color: var(--red);
+    font-weight: 600;
+    text-decoration: none;
 }
 
-/* Блик на кнопках */
-@keyframes glow {
-    0% {
-        transform: translateX(-100%);
-    }
-
-    50%,
-    100% {
-        transform: translateX(100%);
-    }
+a:hover {
+    text-decoration: underline;
 }
 
-/* Эффект размытия при паузе */
-@keyframes fadeInPause {
-    from {
-        opacity: 0;
-        backdrop-filter: blur(0);
-    }
-
-    to {
-        opacity: 1;
-        backdrop-filter: blur(20px);
-    }
+:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
 }
 
-@keyframes notificationPulse {
-
-    0%,
-    100% {
-        transform: translateX(0) scale(1);
-    }
-
-    50% {
-        transform: translateX(-5px) scale(1.02);
-    }
+.hidden {
+    display: none !important;
 }
 
-@keyframes ripple {
-    0% {
-        transform: scale(0, 0);
-        opacity: 0.5;
-    }
+/* ---------- Экраны ---------- */
 
-    100% {
-        transform: scale(40, 40);
-        opacity: 0;
-    }
-}
-
-@keyframes countrySelected {
-    0% {
-        transform: scale(1);
-    }
-
-    50% {
-        transform: scale(1.02);
-    }
-
-    100% {
-        transform: scale(1);
-    }
-}
-
-/* Стили для переключения экранов */
-/* .screen скрыт по умолчанию, .active отображается с анимацией */
 .screen {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    padding: 20px;
+    inset: 0;
     display: none;
     overflow-y: auto;
-    background: inherit;
+    background: var(--paper);
 }
 
 .screen.active {
     display: block;
-    animation: fadeIn 0.5s ease;
+    animation: screen-in 0.25s ease;
+}
+
+@keyframes screen-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
 }
 
 .container {
-    max-width: 1200px;
+    max-width: 1040px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 28px 20px 48px;
 }
 
-/* ИСПРАВЛЕНИЕ ДЛЯ ГЛАВНОЙ СТРАНИЦЫ */
-#mainMenu.active {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding-top: 100px;
-    padding-bottom: 40px;
-    overflow-y: auto;
+/* Фирменная полоса сверху экранов */
+.screen::before,
+.splash-screen::before {
+    content: '';
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 6px;
+    background: var(--stripe);
+    z-index: 5;
 }
 
-/* Glassmorphism for hero content (Wraps title and buttons) */
-.hero-content {
-    text-align: center;
-    width: fit-content;
-    max-width: 90vw;
-    margin: 0 auto;
-    padding: 40px;
-    background: rgba(15, 23, 42, 0.7);
-    backdrop-filter: blur(20px);
-    border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-}
-
-.game-title {
-    font-size: 4.5rem;
-    font-weight: 800;
-    margin-bottom: 20px;
+.screen-title {
     display: flex;
     align-items: center;
+    gap: 14px;
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    margin-bottom: 24px;
+}
+
+.screen-title i {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 1.2rem;
+}
+
+/* ---------- Кнопки ---------- */
+
+.btn,
+.btn-save-profile,
+.btn-secondary,
+.btn-menu {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    gap: 20px;
-    animation: float 6s ease-in-out infinite;
-    word-break: break-word; /* Prevent overflow */
+    gap: 10px;
+    min-height: 48px;
+    padding: 12px 22px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.01em;
+    transition: transform var(--ease), box-shadow var(--ease), background var(--ease);
+    user-select: none;
 }
 
-.title-gradient {
-    background: linear-gradient(45deg, #4361ee, #4cc9f0, #764ba2);
-    background-size: 300% 300%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: gradientShift 8s ease infinite;
+.btn:active:not(:disabled),
+.btn-save-profile:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-menu:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: none;
 }
 
-.game-title i {
-    color: #4cc9f0;
-    filter: drop-shadow(0 0 10px rgba(76, 201, 240, 0.5));
+/* Главная кнопка — красная */
+.btn-save-profile,
+.btn-primary {
+    width: 100%;
+    background: var(--red);
+    color: var(--white);
+    box-shadow: 0 4px 0 var(--red-dark);
 }
 
-.game-subtitle {
-    font-size: 1.5rem;
-    color: rgba(255, 255, 255, 0.9);
-    margin-bottom: 40px;
-    line-height: 1.6;
-    font-weight: 300;
+.btn-save-profile:hover:not(:disabled),
+.btn-primary:hover:not(:disabled) {
+    background: #DC3531;
 }
 
-/* Game Modes */
-.game-modes {
-    display: flex;
-    justify-content: center;
-    gap: 25px;
-    margin: 40px 0;
+.btn-save-profile:disabled {
+    cursor: wait;
 }
 
-.mode-badge {
+/* Второстепенная — белая с рамкой */
+.btn-secondary {
+    background: var(--white);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: var(--yellow);
+}
+
+.btn-full {
+    width: 100%;
+}
+
+/* ---------- Поля ввода ---------- */
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+input[type="text"],
+input[type="password"],
+select,
+textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    color: var(--body);
+    font-size: 1rem;
+    transition: border-color var(--ease);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9A9DA8;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--ink);
+}
+
+select {
+    appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2300002B' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    cursor: pointer;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.5;
+}
+
+.profile-section {
+    margin-bottom: 16px;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.input-wrapper input {
+    padding-right: 48px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px;
+}
+
+.password-toggle:hover {
+    color: var(--ink);
+}
+
+.class-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.warning {
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: #FDECEB;
+    border-left: 4px solid var(--red);
+    color: var(--red-dark);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* ---------- Уведомления ---------- */
+
+.notification {
+    position: fixed;
+    top: 22px;
+    right: 22px;
+    z-index: 3000;
+    max-width: 380px;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    background: var(--white);
+    border: 2px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+    color: var(--ink);
+    font-weight: 500;
+    transform: translateY(-20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.notification.show {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.notification-content {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 18px 30px;
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
-    border-radius: var(--border-radius);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    transition: var(--transition);
-    position: relative;
-    overflow: hidden;
 }
 
-.mode-badge::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transition: left 0.6s ease;
+.notification-content i {
+    font-size: 1.25rem;
 }
 
-.mode-badge:hover::before {
-    left: 100%;
+/* ---------- Цветовые утилиты ---------- */
+
+.c-red { color: var(--red); }
+.c-green { color: var(--green); }
+.c-orange { color: var(--orange-dark); }
+.c-ink { color: var(--ink); }
+.c-vermilion { color: var(--vermilion); }
+
+/* ---------- Маскот ---------- */
+
+.mascot {
+    height: auto;
+    pointer-events: none;
+    user-select: none;
 }
 
-.mode-badge:hover {
-    transform: translateY(-5px);
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.08));
-    border-color: rgba(76, 201, 240, 0.3);
-    box-shadow: 0 15px 35px rgba(67, 97, 238, 0.2);
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
-.mode-badge i {
-    font-size: 24px;
-    color: var(--accent-color);
-    filter: drop-shadow(0 0 8px rgba(76, 201, 240, 0.5));
-}
+@media (max-width: 600px) {
+    .container {
+        padding: 18px 14px 40px;
+    }
 
-.mode-badge span {
-    font-weight: 600;
-    color: white;
-}
-
-/* Start Game Button */
-.btn-start-game {
-    position: relative;
-    background: linear-gradient(135deg, #4361ee, #4cc9f0, #3a0ca3);
-    background-size: 200% 200%;
-    border: none;
-    border-radius: var(--border-radius);
-    padding: 25px 50px;
-    color: white;
-    font-size: 1.5rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: var(--transition);
-    display: inline-flex;
-    align-items: center;
-    gap: 15px;
-    margin: 30px 0;
-    overflow: hidden;
-    animation: gradientShift 3s ease infinite;
-    box-shadow: 0 10px 30px rgba(67, 97, 238, 0.3);
-}
-
-.btn-start-game:hover {
-    transform: translateY(-5px) scale(1.05);
-    box-shadow: 0 20px 40px rgba(67, 97, 238, 0.5);
-}
-
-.btn-glow {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg,
-            transparent 0%,
-            rgba(255, 255, 255, 0.4) 50%,
-            transparent 100%);
-    transform: translateX(-100%);
-    animation: glow 2s ease-in-out infinite;
-}
-
-/* Game Stats */
-.game-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 25px;
-    margin: 40px 0;
-    max-width: 600px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.stat-card {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
-    border-radius: var(--border-radius);
-    padding: 25px;
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    transition: var(--transition);
-    position: relative;
-    overflow: hidden;
-}
-
-.stat-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 4px;
-    height: 100%;
-    background: linear-gradient(to bottom, #4361ee, #4cc9f0);
-}
-
-.stat-card:hover {
-    transform: translateY(-5px);
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.08));
-    border-color: rgba(76, 201, 240, 0.3);
-}
-
-.stat-value {
-    font-size: 2.5rem;
-    margin-bottom: 5px;
-    background: linear-gradient(45deg, #4361ee, #4cc9f0);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
-.stat-label {
-    font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.7);
-    letter-spacing: 1px;
+    .notification {
+        top: auto;
+        bottom: 18px;
+        left: 14px;
+        right: 14px;
+        max-width: none;
+    }
 }

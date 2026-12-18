@@ -23,11 +23,23 @@ export const MODE_DB_KEYS = {
 
 export const DIFFICULTIES = ['easy', 'normal', 'hard', 'extreme'];
 
+/** Цвета бренда SEHRIYO для того, что рисуется из JS (карта, кружок результата). */
+export const PALETTE = {
+    red: '#D22B27',
+    green: '#1D833A',
+    orange: '#FFB525',
+    yellow: '#FEE900',
+    vermilion: '#E84120',
+    ink: '#00002B',
+    paper: '#FFFFFF',
+    sea: '#F3EFE4'
+};
+
 export const DIFFICULTY_CONFIG = {
-    easy:    { answers: 4, timers: [30, 45, 60, 'unlimited'], color: '#4ade80', showCorrect: true,  zoom: true,  showLabels: true,  label: 'diffEasy' },
-    normal:  { answers: 6, timers: [15, 20, 30, 'unlimited'], color: '#4cc9f0', showCorrect: true,  zoom: true,  showLabels: true,  label: 'diffNormal' },
-    hard:    { answers: 6, timers: [5, 8, 12, 15],            color: '#f59e0b', showCorrect: false, zoom: true,  showLabels: false, label: 'diffHard' },
-    extreme: { answers: 6, timers: [2, 3, 4, 5],              color: '#ef4444', showCorrect: false, zoom: false, showLabels: false, label: 'diffExtreme' }
+    easy:    { answers: 4, timers: [30, 45, 60, 'unlimited'], color: '#1D833A', showCorrect: true,  zoom: true,  showLabels: true,  label: 'diffEasy' },
+    normal:  { answers: 6, timers: [15, 20, 30, 'unlimited'], color: '#FFB525', showCorrect: true,  zoom: true,  showLabels: true,  label: 'diffNormal' },
+    hard:    { answers: 6, timers: [5, 8, 12, 15],            color: '#E84120', showCorrect: false, zoom: true,  showLabels: false, label: 'diffHard' },
+    extreme: { answers: 6, timers: [2, 3, 4, 5],              color: '#00002B', showCorrect: false, zoom: false, showLabels: false, label: 'diffExtreme' }
 };
 
 /** Пауза дольше этого времени (сек) — партия не засчитывается. */

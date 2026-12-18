@@ -4,6 +4,12 @@ import { db } from '../supabase.js';
 import { CLASS_LETTERS, DISABLED_CLASSES, ROLE_PANELS } from '../data/constants.js';
 import { $, el, icon } from '../utils.js';
 
+const PANEL_TITLES = {
+    tester: ['fa-flask', 'Панель тестера'],
+    teacher: ['fa-chalkboard-teacher', 'Мои классы'],
+    admin: ['fa-user-shield', 'Панель администратора']
+};
+
 const ROLE_NAMES = { user: 'Игрок', tester: 'Тестер', teacher: 'Учитель', admin: 'Админ' };
 
 export const AdminMixin = {
@@ -12,23 +18,20 @@ export const AdminMixin = {
         const content = $('roleModalContent');
         const title = $('roleModalTitle');
         content.replaceChildren();
+        const [titleIcon, titleText] = PANEL_TITLES[panel];
+        title.dataset.role = panel;
+        title.replaceChildren(icon(titleIcon), ` ${titleText}`);
         this.openModal('roleModal');
 
         if (panel === 'tester') {
-            title.textContent = 'Панель тестера';
-            title.style.color = '#a855f7';
             content.append(this.buildDebugToggle());
         } else if (panel === 'teacher') {
-            title.textContent = 'Мои классы';
-            title.style.color = '#4ade80';
             content.append(
                 this.buildClassSection('Начальная школа', [1, 2, 3, 4]),
                 this.buildClassSection('Средняя школа', [5, 6, 7, 8, 9]),
                 this.buildClassSection('Старшая школа', [10, 11])
             );
         } else if (panel === 'admin') {
-            title.textContent = 'Панель администратора';
-            title.style.color = '#ef4444';
             content.append(this.buildDebugToggle(), this.buildPlayersBlock());
             this.loadAdminPlayers();
         }

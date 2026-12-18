@@ -20,7 +20,8 @@
 ```
 index.html                 разметка всех экранов и окон
 assets/
-  css/                     стили (base, game, map, menu, modals, leaderboard, admin, splash, components, responsive)
+  css/                     стили в стиле SEHRIYO (base, menu, setup, game, modals, leaderboard, admin)
+  img/sehriyo/             маскоты, эмблема, логотип и паттерн бренда SEHRIYO
   js/
     main.js                точка входа
     app.js                 ядро: состояние и запуск
@@ -35,6 +36,8 @@ assets/
 supabase/schema.sql        таблицы, RLS и RPC для Supabase
 tools/build-geojson.py     сборка облегчённой карты из Natural Earth
 ```
+
+Оформление сделано по дизайн-системе SEHRIYO: Ubuntu для заголовков, Inter для текста, светлый фон, цвета бренда (красный, оранжевый, жёлтый, зелёный) и маскот.
 
 Сборка не нужна: это статический сайт на ES-модулях. Библиотеки (Leaflet, supabase-js, Font Awesome) подключаются с CDN с фиксированными версиями.
 

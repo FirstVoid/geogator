@@ -1,14 +1,18 @@
 // Карта Leaflet: границы стран, объекты «Самый-самый», подсветка ответов.
-import { DIFFICULTY_CONFIG, CONTINENT_VIEWS } from '../data/constants.js';
+import { DIFFICULTY_CONFIG, CONTINENT_VIEWS, PALETTE } from '../data/constants.js';
 import { countryByCode } from '../data/countries.js';
 import { $ } from '../utils.js';
 
-const TILE_BASE = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
-const TILE_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+// Подложка карты не нужна: сушу рисуем сами из облегчённого GeoJSON (плоский стиль SEHRIYO).
+// Тайлы подписей (светлые) подключаются только на лёгких уровнях.
+const TILE_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
 
-const BORDER_STYLE = { fillColor: 'transparent', weight: 1.5, opacity: 0.6, color: '#4cc9f0', fillOpacity: 0.1, dashArray: '3, 3' };
-const HOVER_STYLE = { weight: 2.5, color: '#fff', fillOpacity: 0.2, dashArray: '' };
-const MOST_STYLE = { radius: 12, fillColor: '#FFD700', color: '#fff', weight: 2, opacity: 1, fillOpacity: 0.9 };
+const BORDER_STYLE = {
+    className: 'country-polygon', fillColor: PALETTE.paper, fillOpacity: 1,
+    color: PALETTE.ink, weight: 0.8, opacity: 0.35
+};
+const HOVER_STYLE = { fillColor: PALETTE.yellow, color: PALETTE.ink, weight: 1.5, opacity: 0.9 };
+const MOST_STYLE = { radius: 11, fillColor: PALETTE.orange, color: PALETTE.ink, weight: 2, opacity: 1, fillOpacity: 1 };
 
 const CUSTOM_LABELS = [
     { name: 'ЕВРОПА', lat: 51, lng: 25, cls: 'lbl-continent' },
@@ -48,8 +52,7 @@ export const MapMixin = {
             });
             this.map = map;
             this.layers = {
-                base: L.tileLayer(TILE_BASE, { maxZoom: 8, className: 'map-tiles-filter' }).addTo(map),
-                labels: L.tileLayer(TILE_LABELS, { maxZoom: 8 }),
+                labels: L.tileLayer(TILE_LABELS, { maxZoom: 8, pane: 'shadowPane' }),
                 boundaries: null,
                 most: null,
                 countries: new Map(),   // ISO-код → слой страны
@@ -152,9 +155,11 @@ export const MapMixin = {
 
         if (cfg.showLabels) labels.addTo(this.map); else labels.remove();
 
+        // Без подложки суша нужна всегда; в «Самом-самом» страны не кликаются (класс map-most).
         const isMost = params.mode === 'theMost';
-        if (boundaries) (isMost ? boundaries.remove() : boundaries.addTo(this.map));
+        boundaries?.addTo(this.map);
         if (most) (isMost ? most.addTo(this.map) : most.remove());
+        $('map').classList.toggle('map-most', isMost);
 
         // Подсказки-названия при наведении — только на лёгких уровнях.
         const tooltips = cfg.showLabels;
@@ -174,10 +179,10 @@ export const MapMixin = {
     },
 
     /** Подсветка страны; при zoom=true карта перелетает к ней (если разрешено сложностью). */
-    highlightCountry(code, color = '#4ade80', zoom = true) {
+    highlightCountry(code, color = PALETTE.green, zoom = true) {
         const layer = this.layers?.countries.get(code);
         if (!layer || !this.map) return;
-        layer.setStyle({ weight: 3, color, fillColor: color, fillOpacity: 0.4, dashArray: '' });
+        layer.setStyle({ weight: 2, color: PALETTE.ink, opacity: 1, fillColor: color, fillOpacity: 1 });
         layer.bringToFront();
         this.layers.highlighted.add(layer);
 

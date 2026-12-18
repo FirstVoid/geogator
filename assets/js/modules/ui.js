@@ -43,9 +43,8 @@ export const UiMixin = {
     showNotification(msg, type = 'info') {
         const n = $('notification');
         const icons = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-triangle', info: 'fa-info-circle' };
-        const colors = { success: '#4ade80', error: '#ef4444', warning: '#f59e0b', info: '#4cc9f0' };
-        $('notificationIcon').className = `fas ${icons[type] || icons.info}`;
-        n.style.borderLeftColor = colors[type] || colors.info;
+        const colors = { success: 'c-green', error: 'c-red', warning: 'c-orange', info: 'c-ink' };
+        $('notificationIcon').className = `fas ${icons[type] || icons.info} ${colors[type] || colors.info}`;
         $('notificationText').textContent = msg;
         n.classList.add('show');
         clearTimeout(this._notificationTimer);
@@ -93,7 +92,7 @@ export const UiMixin = {
         const cfg = DIFFICULTY_CONFIG[diff];
         const label = $('difficultyLabel');
         label.textContent = t(cfg.label);
-        label.style.color = cfg.color;
+        label.dataset.diff = diff;
 
         $('timerContainer').replaceChildren(...cfg.timers.map((value, i) =>
             el('label', { class: 'timer-option' },

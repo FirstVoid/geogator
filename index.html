@@ -8,7 +8,7 @@
     <title>Юный Навигатор — игра про географию</title>
     <meta name="description" content="Юный Навигатор — школьная игра про географию. Угадывайте страны и столицы, находите их на карте и ставьте рекорды!">
     <meta name="keywords" content="география, игра, викторина, страны, столицы, карта мира, Юный Навигатор, GeoGator">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#FAF7EF">
     <link rel="canonical" href="https://sehriyospace.uz/geogator/index.html">
 
     <meta property="og:title" content="Юный Навигатор — игра про географию">
@@ -24,20 +24,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://server.arcgisonline.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+    <!-- Шрифты бренда SEHRIYO: Ubuntu — заголовки, Inter — текст -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ubuntu:ital,wght@0,500;0,700;1,500&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <link rel="stylesheet" href="assets/css/base.css">
-    <link rel="stylesheet" href="assets/css/game.css">
-    <link rel="stylesheet" href="assets/css/map.css">
     <link rel="stylesheet" href="assets/css/menu.css">
+    <link rel="stylesheet" href="assets/css/setup.css">
+    <link rel="stylesheet" href="assets/css/game.css">
     <link rel="stylesheet" href="assets/css/modals.css">
     <link rel="stylesheet" href="assets/css/leaderboard.css">
     <link rel="stylesheet" href="assets/css/admin.css">
-    <link rel="stylesheet" href="assets/css/splash.css">
-    <link rel="stylesheet" href="assets/css/components.css">
-    <link rel="stylesheet" href="assets/css/responsive.css">
 
     <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -49,7 +47,11 @@
 <body>
     <!-- ================= ЭКРАН ВХОДА ================= -->
     <div id="splashScreen" class="splash-screen">
+        <div class="splash-layout">
+        <div class="decor-pattern left" aria-hidden="true"></div>
+        <div class="decor-pattern right" aria-hidden="true"></div>
         <div class="splash-card">
+            <img class="splash-emblem" src="assets/img/sehriyo/emblem.webp" alt="SEHRIYO" width="96" height="96">
             <h1 class="splash-title" data-i18n="gameTitle">Юный Навигатор</h1>
 
             <div id="splashLoginForm" class="hidden">
@@ -71,8 +73,8 @@
                     <span data-i18n="noAccount">Нет аккаунта?</span>
                     <a href="#" id="splashRegisterLink" data-i18n="registerLink">Зарегистрироваться</a>
                 </div>
-                <div class="splash-links">
-                    <a href="#" id="splashGuestLink" data-i18n="playAsGuest">Играть как гость</a>
+                <div class="splash-links splash-guest">
+                    <a href="#" id="splashGuestLink"><i class="fas fa-user-astronaut"></i> <span data-i18n="playAsGuest">Играть как гость</span></a>
                 </div>
             </div>
 
@@ -80,6 +82,8 @@
                 <div class="splash-spinner"></div>
                 <p>Загрузка…</p>
             </div>
+        </div>
+        <img class="mascot splash-mascot" src="assets/img/sehriyo/wave.webp" alt="" width="170" height="180">
         </div>
     </div>
 
@@ -91,6 +95,8 @@
                 <span id="profileName">Гость</span>
             </button>
 
+            <img class="menu-brand" src="assets/img/sehriyo/wordmark.webp" alt="SEHRIYO" width="123" height="26">
+
             <div class="menu-container-right">
                 <button id="musicToggleBtn" type="button" class="round-icon-btn" aria-pressed="false" title="Музыка выключена">
                     <i class="fas fa-volume-mute"></i>
@@ -98,7 +104,7 @@
                 <button id="fullscreenToggleBtn" type="button" class="round-icon-btn" title="На весь экран">
                     <i class="fas fa-expand"></i>
                 </button>
-                <button id="rightMenuBtn" type="button" class="icon-btn glow-effect hidden" aria-label="Меню ролей">
+                <button id="rightMenuBtn" type="button" class="icon-btn hidden" aria-label="Меню ролей">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M3 4H21V6H3V4ZM3 11H21V13H3V11ZM3 18H21V20H3V18Z"></path></svg>
                 </button>
                 <div id="rightMenuDropdown" class="dropdown-content hidden"></div>
@@ -109,16 +115,15 @@
             <i class="fas fa-comment-dots"></i>
         </button>
 
-        <div class="hero-content">
-            <div class="game-title">
-                <span class="title-gradient" data-i18n="gameTitle">Юный Навигатор</span>
-            </div>
+        <main class="menu-hero">
+            <div class="menu-text">
+            <span class="eyebrow"><i class="fas fa-globe-europe"></i> Игра по географии</span>
+            <h1 class="game-title">Юный <span>Навигатор</span></h1>
             <p class="game-subtitle" data-i18n="gameSubtitle">Исследуй мир, ставь рекорды.</p>
 
             <div class="menu-actions">
                 <button id="startGameBtn" type="button" class="btn-start-game">
-                    <div class="btn-glow"></div>
-                    <i class="fas fa-rocket"></i>
+                    <i class="fas fa-play"></i>
                     <span data-i18n="startGame">ИГРАТЬ</span>
                 </button>
                 <button id="quickStartBtn" type="button" class="btn-menu-styled">
@@ -134,7 +139,19 @@
                     <span data-i18n="aboutUs">О НАС</span>
                 </button>
             </div>
-        </div>
+            </div>
+
+            <div class="menu-art" aria-hidden="true">
+                <div class="decor-pattern"></div>
+                <div class="menu-sun">
+                    <img class="mascot" src="assets/img/sehriyo/wave.webp" alt="" width="272" height="287">
+                </div>
+                <div class="menu-badge">
+                    <img src="assets/img/sehriyo/emblem.webp" alt="" width="44" height="44">
+                    <div>195 стран<small>и 30 рекордов планеты</small></div>
+                </div>
+            </div>
+        </main>
     </div>
 
     <!-- ================= НАСТРОЙКИ ПАРТИИ ================= -->
@@ -145,10 +162,16 @@
                 <span data-i18n="back">Назад</span>
             </button>
 
-            <h2 class="screen-title">
-                <i class="fas fa-sliders-h"></i>
-                <span data-i18n="gameSettingsTitle">НОВАЯ ИГРА</span>
-            </h2>
+            <div class="setup-head">
+                <div>
+                    <h2 class="screen-title">
+                        <i class="fas fa-sliders-h"></i>
+                        <span data-i18n="gameSettingsTitle">НОВАЯ ИГРА</span>
+                    </h2>
+                    <p>Выбери сложность, регионы и режим — и вперёд!</p>
+                </div>
+                <img class="mascot" src="assets/img/sehriyo/smart.webp" alt="" width="120" height="168">
+            </div>
 
             <div class="setup-content">
                 <div class="setup-section">
@@ -246,7 +269,7 @@
                 </div>
 
                 <button id="startGameWithParamsBtn" type="button" class="btn-start">
-                    <i class="fas fa-rocket"></i>
+                    <i class="fas fa-play"></i>
                     <span data-i18n="startGameAction">ПОЕХАЛИ!</span>
                 </button>
             </div>
@@ -306,6 +329,7 @@
     <div id="pauseScreen" class="screen">
         <div class="container">
             <h2 class="screen-title"><i class="fas fa-pause"></i> <span data-i18n="pauseTitle">ПАУЗА</span></h2>
+            <div class="pause-layout">
             <div class="pause-content">
                 <div class="pause-actions">
                     <button id="resumeGameBtn" type="button" class="pause-action-btn primary"><i class="fas fa-play"></i> <span data-i18n="resume">ПРОДОЛЖИТЬ</span></button>
@@ -324,6 +348,8 @@
                     <div class="pause-stat"><i class="fas fa-shield-alt"></i><div><span data-i18n="pauseStatus">Статус</span><strong id="pauseValidityStatus"></strong></div></div>
                 </div>
             </div>
+            <img class="mascot" src="assets/img/sehriyo/time.webp" alt="" width="260" height="364">
+            </div>
         </div>
     </div>
 
@@ -331,21 +357,26 @@
     <div id="resultScreen" class="screen">
         <div class="container">
             <h2 class="screen-title"><i class="fas fa-trophy"></i> <span data-i18n="resultsTitle">ФИНАЛ</span></h2>
+            <div class="results-layout">
             <div class="results-content">
-                <div class="score-circle">
-                    <div class="score-display"><span id="resultScore">0</span>/<span id="resultTotal">0</span></div>
-                    <div id="resultPercentage" class="score-percentage">0%</div>
+                <div class="results-top">
+                    <div class="score-circle">
+                        <div class="score-display"><span id="resultScore">0</span>/<span id="resultTotal">0</span></div>
+                        <div id="resultPercentage" class="score-percentage">0%</div>
+                    </div>
+                    <div class="results-message" id="resultMessage"></div>
                 </div>
                 <div class="results-stats">
                     <div class="result-stat correct"><i class="fas fa-check"></i><div><span data-i18n="correctAnswers">Верно</span><strong id="correctAnswers">0</strong></div></div>
                     <div class="result-stat wrong"><i class="fas fa-times"></i><div><span data-i18n="wrongAnswers">Ошибки</span><strong id="wrongAnswers">0</strong></div></div>
                     <div class="result-stat time"><i class="fas fa-clock"></i><div><span data-i18n="time">Время</span><strong><span id="totalTime">0</span>с</strong></div></div>
                 </div>
-                <div class="results-message" id="resultMessage"></div>
                 <div class="results-actions">
                     <button id="playAgainBtn" type="button" class="btn-play-again"><i class="fas fa-redo"></i> <span data-i18n="playAgain">ЕЩЁ РАЗ</span></button>
                     <button id="backToMenuFromResultBtn" type="button" class="btn-main-menu"><i class="fas fa-home"></i> <span data-i18n="mainMenu">МЕНЮ</span></button>
                 </div>
+            </div>
+            <img id="resultMascot" class="mascot" src="assets/img/sehriyo/thumbs.webp" alt="" width="260" height="364">
             </div>
         </div>
     </div>
@@ -364,7 +395,8 @@
     <div id="feedbackModal" class="modal hidden">
         <div class="modal-content">
             <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
-            <h2 data-i18n="feedbackTitle">Обратная связь</h2>
+            <img class="mascot modal-mascot" src="assets/img/sehriyo/sign.webp" alt="" width="92" height="97">
+            <h2 class="modal-centered-title" data-i18n="feedbackTitle">Обратная связь</h2>
             <p class="modal-hint" data-i18n="feedbackDesc">Нашли баг или есть идея? Напишите нам!</p>
             <div class="profile-section">
                 <textarea id="feedbackMessageInput" class="feedback-textarea" rows="5" maxlength="2000" data-i18n-placeholder="messagePlaceholder"></textarea>
@@ -448,9 +480,9 @@
                 <span id="profileLogin" class="profile-login-small"></span>
             </div>
             <div class="profile-actions">
-                <button id="btnHistory" type="button" class="btn-menu btn-gradient">История игр</button>
-                <button id="btnLeaderboard" type="button" class="btn-menu btn-gradient">Таблица лидеров</button>
-                <button id="btnLogout" type="button" class="btn-menu btn-danger">Выйти</button>
+                <button id="btnHistory" type="button" class="btn-menu"><i class="fas fa-history"></i> История игр</button>
+                <button id="btnLeaderboard" type="button" class="btn-menu"><i class="fas fa-trophy"></i> Таблица лидеров</button>
+                <button id="btnLogout" type="button" class="btn-menu btn-danger"><i class="fas fa-sign-out-alt"></i> Выйти</button>
             </div>
         </div>
     </div>
@@ -527,9 +559,9 @@
             <h2 class="modal-centered-title" data-i18n="statsTitle">СТАТИСТИКА</h2>
             <p id="statsGuestNote" class="modal-hint hidden" data-i18n="guestStatsNote"></p>
             <div class="stats-list-container">
-                <div class="stat-list-item"><span data-i18n="totalTime">Время в игре</span><strong class="c-purple" id="statFullTime">0с</strong></div>
-                <div class="stat-list-item"><span data-i18n="totalGames">Всего игр</span><strong class="c-cyan" id="statFullGames">0</strong></div>
-                <div class="stat-list-item"><span data-i18n="statRecord">Рекорд</span><strong class="c-gold" id="statBestScore">0</strong></div>
+                <div class="stat-list-item"><span data-i18n="totalTime">Время в игре</span><strong class="c-ink" id="statFullTime">0с</strong></div>
+                <div class="stat-list-item"><span data-i18n="totalGames">Всего игр</span><strong class="c-orange" id="statFullGames">0</strong></div>
+                <div class="stat-list-item"><span data-i18n="statRecord">Рекорд</span><strong class="c-vermilion" id="statBestScore">0</strong></div>
                 <div class="stat-list-item"><span data-i18n="totalCorrect">Всего верно</span><strong class="c-green" id="statFullCorrect">0</strong></div>
                 <div class="stat-list-item"><span data-i18n="totalWrong">Всего неверно</span><strong class="c-red" id="statFullWrong">0</strong></div>
             </div>
@@ -546,7 +578,11 @@
     <div id="aboutModal" class="modal hidden">
         <div class="modal-content about-modal-content">
             <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
-            <h2 class="screen-title modal-centered-title"><i class="fas fa-info-circle"></i> <span data-i18n="aboutUsTitle">О НАС</span></h2>
+            <div class="about-hero">
+                <img src="assets/img/sehriyo/emblem.webp" alt="SEHRIYO" width="74" height="74">
+                <img class="mascot" src="assets/img/sehriyo/reading.webp" alt="" width="84" height="100">
+            </div>
+            <h2 class="modal-centered-title" data-i18n="aboutUsTitle">О НАС</h2>
             <div class="about-content">
                 <div class="about-section"><h3 data-i18n="founders">Основатель</h3><p data-i18n="foundersText"></p></div>
                 <div class="about-section"><h3 data-i18n="programmers">Программисты</h3><p data-i18n="programmersText"></p></div>

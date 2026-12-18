@@ -7,6 +7,7 @@ import {
     MAX_PAUSE_SECONDS, ANSWER_COOLDOWN_MS
 } from '../data/constants.js';
 import { $, el, shuffle, readJson, writeJson } from '../utils.js';
+import { PALETTE } from '../data/constants.js';
 import { STORAGE } from '../storage-keys.js';
 
 const MODES = Object.keys(MODE_DB_KEYS);
@@ -387,7 +388,7 @@ export const GameMixin = {
         const isCorrect = code === q.code;
         this.recordAnswer(q, isCorrect);
         if (!isCorrect) {
-            this.highlightCountry(code, '#ef4444', false);
+            this.highlightCountry(code, PALETTE.red, false);
             this.revealAnswer(q);
         }
         this.highlightCountry(q.code);
@@ -399,8 +400,8 @@ export const GameMixin = {
         const q = this.round.questions[this.round.index];
         const isCorrect = id === q.id;
         this.recordAnswer(q, isCorrect);
-        if (!isCorrect) this.highlightMost(id, '#ef4444');
-        const target = this.highlightMost(q.id, '#4ade80');
+        if (!isCorrect) this.highlightMost(id, PALETTE.red);
+        const target = this.highlightMost(q.id, PALETTE.green);
         if (target && !isCorrect && DIFFICULTY_CONFIG[this.game.difficulty].zoom) {
             this.map.flyTo(target.getLatLng(), 5, { duration: 1.5 });
         }
@@ -417,7 +418,7 @@ export const GameMixin = {
             rs.total++;
         }
         if (q.code) this.highlightCountry(q.code);
-        if (q.id) this.highlightMost(q.id, '#4ade80');
+        if (q.id) this.highlightMost(q.id, PALETTE.green);
         this.revealAnswer(q, true);
         this.scheduleNext(ANSWER_COOLDOWN_MS);
     },
@@ -447,16 +448,17 @@ export const GameMixin = {
         const duration = this.game.timerDuration;
         const disp = $('timerDisplay');
 
+        const box = disp.closest('.stat');
         if (duration === 'unlimited') {
             disp.textContent = '∞';
-            disp.style.color = '#f59e0b';
+            box.classList.remove('is-low');
             return;
         }
         if (reset || r.timeLeft == null) r.timeLeft = duration;
 
         const render = () => {
             disp.textContent = r.timeLeft;
-            disp.style.color = r.timeLeft <= 10 ? '#ef4444' : '#f59e0b';
+            box.classList.toggle('is-low', r.timeLeft <= Math.min(5, Math.ceil(duration / 3)));
         };
         render();
         if (r.paused) return;
@@ -505,13 +507,13 @@ export const GameMixin = {
     renderPauseStatus(totalPause) {
         const timerEl = $('pauseValidityTimer');
         timerEl.textContent = `${totalPause}с`;
-        timerEl.style.color = totalPause >= 50 ? '#ef4444' : totalPause >= 30 ? '#f59e0b' : '#4ade80';
+        timerEl.className = totalPause >= 50 ? 'c-red' : totalPause >= 30 ? 'c-orange' : 'c-green';
         const valid = this.round.pause.valid;
         const status = $('pauseValidityStatus');
         status.replaceChildren(
-            el('i', { class: `fas ${valid ? 'fa-check-circle' : 'fa-times-circle'}`, 'aria-hidden': 'true' }),
-            ' ',
-            el('span', { style: `color: ${valid ? '#4ade80' : '#ef4444'}` }, t(valid ? 'pauseCounted' : 'pauseNotCounted'))
+            el('span', { class: `pause-validity ${valid ? 'ok' : 'bad'}` },
+                el('i', { class: `fas ${valid ? 'fa-check-circle' : 'fa-times-circle'}`, 'aria-hidden': 'true' }),
+                t(valid ? 'pauseCounted' : 'pauseNotCounted'))
         );
     },
 
@@ -541,8 +543,10 @@ export const GameMixin = {
         $('totalTime').textContent = duration;
         $('resultPercentage').textContent = `${p}%`;
         $('resultMessage').textContent = t(p === 100 ? 'perfectResult' : p >= 80 ? 'greatResult' : p >= 60 ? 'goodResult' : 'tryAgain');
-        document.querySelector('.score-circle').style.background =
-            `conic-gradient(#4ade80 0deg ${p * 3.6}deg, #ef4444 ${p * 3.6}deg 360deg)`;
+        document.querySelector('.score-circle').style.setProperty('--p', p);
+        // Маскот радуется хорошему результату и подбадривает при слабом.
+        const mascot = $('resultMascot');
+        mascot.src = `assets/img/sehriyo/${p >= 60 ? 'thumbs' : 'books'}.webp`;
         this.showScreen('resultScreen');
     }
 };
