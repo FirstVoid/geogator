@@ -1,0 +1,402 @@
+/* === v10.0 LEADERBOARD (GLOBAL) === */
+
+/* Gold Button in Profile */
+.btn-gold {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+}
+
+.btn-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+}
+
+/* Modal Content Adjustments */
+.leaderboard-content {
+    background: rgba(15, 23, 42, 0.98);
+    max-width: 500px;
+    height: 80vh; /* Fixed height for internal scrolling */
+    display: flex;
+    flex-direction: column;
+    padding: 0; 
+    overflow: hidden;
+    border: 1px solid rgba(76, 201, 240, 0.2);
+    box-shadow: 0 0 50px rgba(67, 97, 238, 0.2);
+}
+
+.leaderboard-content h2 {
+    margin: 30px 0 15px; /* Moved lower by ~5-10px */
+    text-align: center;
+    font-size: 1.5rem;
+    color: var(--accent-color);
+    letter-spacing: 1px;
+}
+
+.leaderboard-content .close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    z-index: 10;
+    font-size: 2rem;
+    color: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.leaderboard-content .close:hover {
+    color: var(--danger-color);
+}
+
+#refreshLeaderboardBtn {
+    position: absolute;
+    top: 15px;
+    left: 20px; /* Top-Left with margin */
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    z-index: 10;
+}
+
+#refreshLeaderboardBtn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: rotate(15deg);
+}
+
+/* Tabs */
+.leaderboard-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lb-tab {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.6);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+}
+
+.lb-tab:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+}
+
+.lb-tab.active {
+    background: rgba(76, 201, 240, 0.1);
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    box-shadow: 0 0 10px rgba(76, 201, 240, 0.2);
+}
+
+.lb-tab[data-diff="easy"].active { border-color: #4ade80; color: #4ade80; background: rgba(74, 222, 128, 0.1); }
+.lb-tab[data-diff="normal"].active { border-color: #4cc9f0; color: #4cc9f0; background: rgba(76, 201, 240, 0.1); }
+.lb-tab[data-diff="hard"].active { border-color: #f59e0b; color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+.lb-tab[data-diff="extreme"].active { border-color: #ef4444; color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+
+/* Header Row */
+.leaderboard-header-row {
+    display: grid;
+    grid-template-columns: 40px 1fr 60px 60px 60px 50px; /* 6 columns */
+    gap: 10px;
+    align-items: center;
+    padding: 8px 15px;
+    background: rgba(0, 0, 0, 0.2);
+    font-weight: 600;
+    font-size: 0.75rem; /* Slightly smaller for fitting */
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+}
+
+.lb-col { text-align: center; }
+.lb-col.player { text-align: left; padding-left: 10px; }
+
+/* Scroll Area & Table */
+.leaderboard-scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    position: relative;
+    padding-bottom: 60px; /* Space for sticky footer */
+    background: rgba(15, 23, 42, 0.5);
+}
+
+#leaderboardTable {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* Updated Leaderboard Row Grid */
+.leaderboard-row {
+    display: grid;
+    grid-template-columns: 40px 1fr 60px 60px 60px 50px;
+    gap: 10px;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: background 0.2s;
+    padding: 5px 10px;
+}
+
+.leaderboard-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* Remove old TD styles that conflict with grid if necessary, or adapt them */
+#leaderboardTable td {
+    padding: 0; 
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    border: none;
+    display: block; 
+}
+
+/* User Column Styles (Rich List) */
+.lb-user-col { display: flex; flex-direction: column; overflow: hidden; justify-content: center; }
+.lb-top-line { display: flex; align-items: center; gap: 8px; }
+.lb-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: white; }
+.lb-class-badge { background: rgba(255,255,255,0.15); color: var(--accent-color); padding: 1px 6px; border-radius: 4px; font-size: 0.75em; white-space: nowrap;}
+.lb-login { font-size: 0.75em; color: #94a3b8; margin-top: 2px; }
+
+#leaderboardTable td.rank { 
+    text-align: center; 
+    font-weight: 700; 
+    color: #64748b;
+}
+
+#leaderboardTable td.score-cell {
+    text-align: center;
+    font-weight: 700;
+    color: var(--accent-color);
+}
+
+/* New Cells */
+#leaderboardTable td.time-cell {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+#leaderboardTable td.record-cell {
+    text-align: center;
+    color: var(--warning-color); /* Gold/Orange for Record */
+    font-weight: 600;
+}
+
+#leaderboardTable td.games-cell {
+    text-align: center;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+#leaderboardTable td.answers-cell {
+    text-align: center;
+    width: 60px;
+    font-size: 0.85rem;
+    color: #94a3b8;
+}
+
+/* Medals & Top 3 Styles */
+.rank-1 { color: #fbbf24 !important; text-shadow: 0 0 10px rgba(251, 191, 36, 0.5); font-size: 1.2rem; }
+.rank-2 { color: #94a3b8 !important; text-shadow: 0 0 10px rgba(148, 163, 184, 0.5); font-size: 1.1rem; }
+.rank-3 { color: #b45309 !important; text-shadow: 0 0 10px rgba(180, 83, 9, 0.5); font-size: 1.1rem; }
+
+.row-top-1 { background: linear-gradient(90deg, rgba(251, 191, 36, 0.1), transparent); }
+.row-top-2 { background: linear-gradient(90deg, rgba(148, 163, 184, 0.1), transparent); }
+.row-top-3 { background: linear-gradient(90deg, rgba(180, 83, 9, 0.1), transparent); }
+
+/* Sticky Footer */
+.sticky-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background: #1e293b;
+    border-top: 1px solid var(--accent-color);
+    display: grid;
+    grid-template-columns: 40px 1fr 60px 60px 60px 50px; /* 6 columns: Rank | Player | Score | Time | Record | Games */
+    align-items: center;
+    box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.5);
+    z-index: 20;
+}
+
+.sticky-footer.hidden { display: none; }
+
+.footer-rank {
+    text-align: center;
+    font-weight: 700;
+    color: var(--accent-color);
+}
+
+.footer-player {
+    padding-left: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.footer-player span { font-weight: 600; color: white; }
+.footer-player small { font-size: 0.75rem; color: #64748b; }
+
+.footer-score {
+    text-align: center;
+    color: var(--accent-color);
+    font-weight: 700;
+}
+
+.footer-time {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+.footer-record {
+    text-align: center;
+    color: var(--warning-color);
+    font-weight: 600;
+}
+
+.footer-games {
+    text-align: center;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.footer-answers {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+
+#leaderboardLoading {
+    text-align: center;
+    padding: 40px;
+    color: var(--accent-color);
+}
+
+/* === LEADERBOARD DROPDOWNS (v16.0) === */
+.leaderboard-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 10;
+    padding: 0 10px; /* Move buttons slightly inside */
+}
+
+.lb-dropdown-container {
+    position: relative;
+}
+
+.lb-dropdown-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px; /* Slightly rounded */
+    color: var(--accent-color);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+    width: 120px; /* Ultra Compact width */
+    font-size: 0.85rem;
+    justify-content: space-between;
+}
+
+.lb-dropdown-btn:hover {
+    background: rgba(76, 201, 240, 0.15);
+    box-shadow: 0 0 15px rgba(76, 201, 240, 0.3);
+    border-color: var(--accent-color);
+}
+
+.lb-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    margin-top: 10px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(76, 201, 240, 0.3);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 150px; /* Wider than button for text */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(20px);
+    opacity: 0;
+    pointer-events: none;
+    transform: scaleX(0); /* Start collapsed sideways */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 100;
+}
+
+/* Expand Right (for Mode) */
+.lb-dropdown-menu.expand-right {
+    left: 0;
+    transform-origin: left;
+}
+
+/* Expand Left (for Difficulty) */
+.lb-dropdown-menu.expand-left {
+    right: 0;
+    transform-origin: right;
+}
+
+/* Active State (Open) */
+.lb-dropdown-container.active .lb-dropdown-menu {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scaleX(1);
+}
+
+/* Rotate Chevron */
+.lb-dropdown-container.active .lb-dropdown-btn i {
+    transform: rotate(180deg); /* Or 90deg depending on icon */
+}
+/* Specific rotations for Left/Right arrows */
+.mode-dropdown.active .lb-dropdown-btn i.fa-chevron-right {
+    transform: rotate(90deg); 
+}
+.diff-dropdown.active .lb-dropdown-btn i.fa-chevron-left {
+    transform: rotate(-90deg);
+}
+
+.lb-filter-btn {
+    padding: 10px 15px;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    text-align: left;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.lb-filter-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    padding-left: 20px; /* Slight movement effect */
+}
+
+.lb-filter-btn.active {
+    background: linear-gradient(90deg, rgba(76, 201, 240, 0.2), transparent);
+    color: var(--accent-color);
+    border-left: 2px solid var(--accent-color);
+}

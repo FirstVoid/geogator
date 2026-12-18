@@ -1,0 +1,216 @@
+// Карта Leaflet: границы стран, объекты «Самый-самый», подсветка ответов.
+import { DIFFICULTY_CONFIG, CONTINENT_VIEWS } from '../data/constants.js';
+import { countryByCode } from '../data/countries.js';
+import { $ } from '../utils.js';
+
+const TILE_BASE = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const TILE_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+
+const BORDER_STYLE = { fillColor: 'transparent', weight: 1.5, opacity: 0.6, color: '#4cc9f0', fillOpacity: 0.1, dashArray: '3, 3' };
+const HOVER_STYLE = { weight: 2.5, color: '#fff', fillOpacity: 0.2, dashArray: '' };
+const MOST_STYLE = { radius: 12, fillColor: '#FFD700', color: '#fff', weight: 2, opacity: 1, fillOpacity: 0.9 };
+
+const CUSTOM_LABELS = [
+    { name: 'ЕВРОПА', lat: 51, lng: 25, cls: 'lbl-continent' },
+    { name: 'АЗИЯ', lat: 55, lng: 90, cls: 'lbl-continent' },
+    { name: 'АФРИКА', lat: 15, lng: 20, cls: 'lbl-continent' },
+    { name: 'СЕВЕРНАЯ\nАМЕРИКА', lat: 40, lng: -100, cls: 'lbl-continent' },
+    { name: 'ЮЖНАЯ\nАМЕРИКА', lat: -15, lng: -60, cls: 'lbl-continent' },
+    { name: 'АВСТРАЛИЯ', lat: -25, lng: 135, cls: 'lbl-continent' },
+    { name: 'АНТАРКТИДА', lat: -75, lng: 30, cls: 'lbl-continent' },
+    { name: 'АТЛАНТИЧЕСКИЙ\nОКЕАН', lat: 0, lng: -30, cls: 'lbl-ocean' },
+    { name: 'ТИХИЙ ОКЕАН', lat: 0, lng: -160, cls: 'lbl-ocean' },
+    { name: 'ИНДИЙСКИЙ\nОКЕАН', lat: -10, lng: 80, cls: 'lbl-ocean' },
+    { name: 'СЕВЕРНЫЙ\nЛЕДОВИТЫЙ ОКЕАН', lat: 82, lng: 0, cls: 'lbl-ocean' }
+];
+
+async function fetchJson(url) {
+    try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+        return await res.json();
+    } catch (e) {
+        console.warn('Не удалось загрузить', url, e);
+        return null;
+    }
+}
+
+export const MapMixin = {
+    /** Создаёт карту один раз; повторные вызовы возвращают тот же промис. */
+    initMap() {
+        if (this._mapReady) return this._mapReady;
+        this._mapReady = (async () => {
+            if (typeof L === 'undefined' || !$('map')) throw new Error('Leaflet не загружен');
+
+            const map = L.map('map', {
+                zoomControl: false, attributionControl: false, center: [20, 0], zoom: 2,
+                minZoom: 2, maxZoom: 8, worldCopyJump: true, maxBoundsViscosity: 1.0
+            });
+            this.map = map;
+            this.layers = {
+                base: L.tileLayer(TILE_BASE, { maxZoom: 8, className: 'map-tiles-filter' }).addTo(map),
+                labels: L.tileLayer(TILE_LABELS, { maxZoom: 8 }),
+                boundaries: null,
+                most: null,
+                countries: new Map(),   // ISO-код → слой страны
+                mostById: new Map(),    // id вопроса → маркер
+                highlighted: new Set()
+            };
+            this.addCustomLabels();
+
+            const [countries, most] = await Promise.all([
+                fetchJson('assets/json/countries.geo.json'),
+                fetchJson('assets/json/the_most.geo.json')
+            ]);
+            if (countries) this.buildBoundaries(countries);
+            if (most) this.buildMostLayer(most);
+        })().catch(e => {
+            console.error('Ошибка карты:', e);
+            this.map = null;
+        });
+        return this._mapReady;
+    },
+
+    buildBoundaries(data) {
+        this.layers.boundaries = L.geoJSON(data, {
+            style: BORDER_STYLE,
+            onEachFeature: (feature, layer) => {
+                const code = feature.properties?.code;
+                if (!countryByCode(code)) return;
+                layer.countryCode = code;
+                this.layers.countries.set(code, layer);
+
+                layer.on('mouseover', () => {
+                    if (!this.isMapAnswerMode('countryByCapital') || this.layers.highlighted.has(layer)) return;
+                    layer.setStyle(HOVER_STYLE);
+                    layer.bringToFront();
+                });
+                layer.on('mouseout', () => {
+                    if (this.layers.highlighted.has(layer)) return;
+                    this.layers.boundaries.resetStyle(layer);
+                });
+                layer.on('click', (e) => {
+                    if (!this.isMapAnswerMode('countryByCapital')) return;
+                    L.DomEvent.stop(e);
+                    this.onCountryClick(code);
+                });
+            }
+        }).addTo(this.map);
+    },
+
+    buildMostLayer(data) {
+        this.layers.most = L.geoJSON(data, {
+            pointToLayer: (_feature, latlng) => L.circleMarker(latlng, MOST_STYLE),
+            onEachFeature: (feature, layer) => {
+                const { id, name } = feature.properties;
+                layer.mostId = id;
+                layer.mostName = name;
+                this.layers.mostById.set(id, layer);
+                layer.on('mouseover', () => { if (!this.layers.highlighted.has(layer)) layer.setRadius(16); });
+                layer.on('mouseout', () => { if (!this.layers.highlighted.has(layer)) layer.setRadius(MOST_STYLE.radius); });
+                layer.on('click', (e) => {
+                    if (!this.isMapAnswerMode('theMost')) return;
+                    L.DomEvent.stop(e);
+                    this.onMostClick(id);
+                });
+            }
+        });
+    },
+
+    addCustomLabels() {
+        const group = L.layerGroup();
+        for (const item of CUSTOM_LABELS) {
+            const div = document.createElement('div');
+            div.textContent = item.name;   // переносы строк задаёт CSS white-space: pre-line
+            L.marker([item.lat, item.lng], {
+                interactive: false,
+                icon: L.divIcon({ className: `custom-map-label ${item.cls}`, html: div, iconSize: [200, 0], iconAnchor: [100, 0] })
+            }).addTo(group);
+        }
+        group.addTo(this.map);
+        // Надписи материков мешают при приближении — прячем их.
+        this.map.on('zoomend', () => {
+            const show = this.map.getZoom() <= 2.5;
+            if (show && !this.map.hasLayer(group)) this.map.addLayer(group);
+            if (!show && this.map.hasLayer(group)) this.map.removeLayer(group);
+        });
+    },
+
+    /** true, если карта сейчас принимает ответы в указанном режиме. */
+    isMapAnswerMode(mode) {
+        return this.game?.mode === mode && this.round?.active && !this.round.inputBlocked && !this.round.paused;
+    },
+
+    /** Настраивает слои карты под режим и сложность новой партии. */
+    prepareMapForGame(params) {
+        if (!this.map) return;
+        const cfg = DIFFICULTY_CONFIG[params.difficulty];
+        const { boundaries, most, labels } = this.layers;
+
+        this.map.invalidateSize();
+        this.map.setView([20, 0], 2, { animate: false });
+
+        if (cfg.showLabels) labels.addTo(this.map); else labels.remove();
+
+        const isMost = params.mode === 'theMost';
+        if (boundaries) (isMost ? boundaries.remove() : boundaries.addTo(this.map));
+        if (most) (isMost ? most.addTo(this.map) : most.remove());
+
+        // Подсказки-названия при наведении — только на лёгких уровнях.
+        const tooltips = cfg.showLabels;
+        for (const [code, layer] of this.layers.countries) {
+            layer.unbindTooltip();
+            if (tooltips && params.mode === 'countryByCapital') {
+                layer.bindTooltip(countryByCode(code), { direction: 'auto', className: 'country-tooltip', sticky: true });
+            }
+        }
+        for (const layer of this.layers.mostById.values()) {
+            layer.unbindTooltip();
+            if (tooltips) layer.bindTooltip(layer.mostName, { direction: 'top', offset: [0, -10] });
+        }
+
+        $('map').classList.toggle('map-passive', !['countryByCapital', 'theMost'].includes(params.mode));
+        this.resetMapHighlights();
+    },
+
+    /** Подсветка страны; при zoom=true карта перелетает к ней (если разрешено сложностью). */
+    highlightCountry(code, color = '#4ade80', zoom = true) {
+        const layer = this.layers?.countries.get(code);
+        if (!layer || !this.map) return;
+        layer.setStyle({ weight: 3, color, fillColor: color, fillOpacity: 0.4, dashArray: '' });
+        layer.bringToFront();
+        this.layers.highlighted.add(layer);
+
+        if (zoom && DIFFICULTY_CONFIG[this.game?.difficulty]?.zoom !== false) {
+            const bounds = layer.getBounds();
+            if (bounds.isValid()) {
+                try {
+                    this.map.flyToBounds(bounds, { padding: [50, 50], maxZoom: 5, duration: 1.5 });
+                } catch (e) {
+                    console.warn('flyToBounds:', e);
+                }
+            }
+        }
+    },
+
+    highlightMost(id, color) {
+        const layer = this.layers?.mostById.get(id);
+        if (!layer) return null;
+        layer.setStyle({ fillColor: color, radius: 18 });
+        layer.bringToFront();
+        this.layers.highlighted.add(layer);
+        return layer;
+    },
+
+    flyToContinent(continent) {
+        const view = CONTINENT_VIEWS[continent];
+        if (this.map && view) this.map.flyTo(view.center, view.zoom, { duration: 1.5 });
+    },
+
+    resetMapHighlights() {
+        if (!this.layers) return;
+        this.layers.boundaries?.resetStyle();
+        for (const layer of this.layers.mostById.values()) layer.setStyle(MOST_STYLE);
+        this.layers.highlighted.clear();
+    }
+};

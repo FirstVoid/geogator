@@ -1,0 +1,493 @@
+/* ====== СТИЛИ ДЛЯ ЭКРАНА ПАУЗЫ ====== */
+#pauseScreen {
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(20px);
+}
+
+#pauseScreen.active {
+    animation: fadeInPause 0.3s ease forwards;
+}
+
+.pause-content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+    border-radius: var(--border-radius);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.pause-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 40px;
+}
+
+.pause-action-btn {
+    padding: 20px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--border-radius);
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    backdrop-filter: blur(5px);
+}
+
+.pause-action-btn:hover {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.08));
+    border-color: rgba(76, 201, 240, 0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.pause-action-btn.primary {
+    background: linear-gradient(145deg, rgba(67, 97, 238, 0.3), rgba(76, 201, 240, 0.2));
+    border-color: var(--primary-color);
+}
+
+.pause-action-btn.danger {
+    background: linear-gradient(145deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.1));
+    border-color: var(--danger-color);
+}
+
+.pause-action-btn.danger:hover {
+    background: linear-gradient(145deg, rgba(239, 68, 68, 0.3), rgba(220, 38, 38, 0.2));
+}
+
+.pause-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--border-radius);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pause-stat {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.pause-stat i {
+    font-size: 28px;
+    color: var(--accent-color);
+}
+
+.pause-stat div {
+    text-align: left;
+}
+
+.pause-stat span {
+    display: block;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.pause-stat strong {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+}
+
+/* Anti-cheat pause stats */
+.pause-anti-cheat {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--border-radius);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 20px;
+}
+
+.pause-anti-cheat .pause-stat i {
+    color: var(--warning-color);
+}
+
+/* Кнопка паузы в игровом экране */
+.pause-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, rgba(67, 97, 238, 0.3), rgba(76, 201, 240, 0.2));
+    border: 2px solid var(--primary-color);
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    backdrop-filter: blur(5px);
+}
+
+.pause-btn:hover {
+    background: linear-gradient(145deg, rgba(67, 97, 238, 0.4), rgba(76, 201, 240, 0.3));
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(67, 97, 238, 0.3);
+}
+
+/* Notification */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+    border-radius: var(--border-radius);
+    padding: 15px 25px;
+    color: white;
+    display: none;
+    align-items: center;
+    gap: 15px;
+    z-index: 1000;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    border-left: 4px solid var(--accent-color);
+    animation: slideInRight 0.3s ease;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.notification.show {
+    display: flex;
+}
+
+.notification.warning {
+    border-left-color: var(--warning-color);
+    animation: notificationPulse 0.5s ease;
+}
+
+/* === HISTORY MODAL (v11.1) === */
+.profile-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.history-container {
+    max-height: 400px;
+    overflow-y: auto;
+    margin-top: 15px;
+    padding-right: 5px; /* space for scrollbar */
+}
+
+.history-item {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: background 0.2s ease;
+}
+
+.history-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.history-info {
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stat-wrong {
+    color: #ef4444;
+    font-weight: bold;
+    margin-left: 5px;
+}
+
+.history-date {
+    font-size: 0.8rem;
+    color: var(--gray-color);
+}
+
+.diff-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+}
+/* Hide Leaflet controls (Zoom, Attribution) */
+.leaflet-control-container {
+    display: none !important;
+}
+
+/* === v14.7 Profile Redesign (Text Only) === */
+
+.profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.profile-title {
+    font-size: 1.5rem;
+    color: var(--accent-color);
+    margin: 0;
+    font-weight: 600;
+}
+
+.btn-close {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 5px 10px;
+    transition: color 0.2s;
+}
+
+.btn-close:hover {
+    color: var(--danger-color);
+}
+
+.profile-info {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* v14.8 Profile Avatar Icon (Static) */
+.profile-avatar {
+    font-size: 4rem;
+    background: linear-gradient(135deg, #4361ee, #4cc9f0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 10px;
+    display: block;
+    filter: drop-shadow(0 0 15px rgba(76, 201, 240, 0.5));
+}
+
+/* v14.8 Nickname + Class on same line */
+.profile-name-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 5px;
+}
+
+.profile-info h2 {
+    font-size: 1.8rem;
+    color: white;
+    margin: 0;
+}
+
+/* v14.8 Small login below */
+.profile-login-small {
+    display: block;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    margin-top: 3px;
+}
+
+.profile-meta {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+}
+
+.text-muted {
+    color: #94a3b8;
+}
+
+.badge-class {
+    background: rgba(76, 201, 240, 0.15);
+    color: var(--accent-color);
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.btn-menu {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 10px;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-menu:hover {
+    background: rgba(76, 201, 240, 0.2);
+    border-color: var(--accent-color);
+    transform: translateY(-2px);
+}
+
+/* v14.8 Gradient Buttons for History & Leaderboard */
+.btn-menu.btn-gradient {
+    background: linear-gradient(135deg, rgba(67, 97, 238, 0.3), rgba(76, 201, 240, 0.3));
+    border: 1px solid rgba(76, 201, 240, 0.4);
+    background-size: 200% 200%;
+    animation: gradientShift 3s ease infinite;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-menu.btn-gradient::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        45deg,
+        transparent,
+        rgba(255, 255, 255, 0.1),
+        transparent
+    );
+    transform: rotate(45deg);
+    animation: shine 3s infinite;
+}
+
+@keyframes shine {
+    0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+    100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+}
+
+.btn-menu.btn-gradient:hover {
+    background: linear-gradient(135deg, rgba(67, 97, 238, 0.5), rgba(76, 201, 240, 0.5));
+    border-color: var(--accent-color);
+    box-shadow: 0 0 20px rgba(76, 201, 240, 0.4);
+    transform: translateY(-3px);
+}
+
+.btn-menu.btn-danger {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+}
+
+.btn-menu.btn-danger:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #ef4444;
+}
+
+/* Map Filters (Custom Deep Blue Theme) */
+.map-tiles-filter {
+    /* 
+       Step 1: Sepia 100% makes it monochromatic Brown/Sepia.
+       Step 2: Hue-rotate 190deg shifts Sepia (Red-ish) to Blue.
+       Step 3: Saturate boosts the blue.
+       Step 4: Contrast improves land/sea separation.
+       Result: Dark Blue Land, Gray/Blue Water.
+    */
+    filter: sepia(100%) hue-rotate(190deg) saturate(1.8) contrast(1.1) brightness(0.8);
+}
+
+/* --- КУСТОМНЫЕ НАДПИСИ НА КАРТЕ --- */
+
+/* Общий контейнер */
+.custom-map-label {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+/* Стиль для МАТЕРИКОВ (Жирный, прямой) */
+.lbl-continent div {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    color: rgba(20, 50, 140, 0.7); /* Темно-синий */
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-align: center;
+    white-space: nowrap;
+    text-shadow: 0 0 15px rgba(0,0,0, 0.8); /* Тень для контраста */
+    transform: translateY(-50%);
+    pointer-events: none; /* Чтобы клики проходили сквозь текст */
+}
+
+/* Стиль для ОКЕАНОВ (Курсив, с засечками) */
+.lbl-ocean div {
+    font-family: 'Times New Roman', serif;
+    font-weight: 600;
+    font-style: italic;
+    font-size: 13px;
+    color: rgba(100, 200, 255, 0.3); /* Голубоватый оттенок */
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    text-align: center;
+    white-space: nowrap;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+/* --- ABOUT US SECTION STYLES --- */
+.about-modal-content {
+    width: 60% !important;
+    height: auto !important; /* height auto to fit content */
+    max-height: 95vh;
+    max-width: 600px !important;
+    text-align: center;
+    overflow-y: hidden; /* disable scroll */
+    display: flex;
+    flex-direction: column;
+}
+@media (max-width: 768px) {
+    .about-modal-content {
+        width: 85% !important;
+    }
+}
+.about-section {
+    margin-bottom: 25px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--border-radius);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: var(--transition);
+}
+
+.about-section:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-3px);
+    border-color: var(--accent-color);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.about-section h3 {
+    color: var(--accent-color);
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.about-section p {
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.6;
+    font-weight: 300;
+    white-space: pre-wrap; /* Allows \n to break lines */
+}

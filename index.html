@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="WeG8Zw4QxY7FKE9NPOL0TWY4HtJK5sh2m0Uff2vazcQ" />
+    <title>Юный Навигатор — игра про географию</title>
+    <meta name="description" content="Юный Навигатор — школьная игра про географию. Угадывайте страны и столицы, находите их на карте и ставьте рекорды!">
+    <meta name="keywords" content="география, игра, викторина, страны, столицы, карта мира, Юный Навигатор, GeoGator">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="canonical" href="https://sehriyospace.uz/geogator/index.html">
+
+    <meta property="og:title" content="Юный Навигатор — игра про географию">
+    <meta property="og:description" content="Угадывайте страны и столицы, находите их на карте и ставьте рекорды!">
+    <meta property="og:image" content="https://sehriyospace.uz/geogator/assets/img/og-image.jpg">
+    <meta property="og:url" content="https://sehriyospace.uz/geogator/index.html">
+    <meta property="og:type" content="website">
+
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png">
+    <link rel="apple-touch-icon" href="assets/img/favicon-192.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://server.arcgisonline.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/game.css">
+    <link rel="stylesheet" href="assets/css/map.css">
+    <link rel="stylesheet" href="assets/css/menu.css">
+    <link rel="stylesheet" href="assets/css/modals.css">
+    <link rel="stylesheet" href="assets/css/leaderboard.css">
+    <link rel="stylesheet" href="assets/css/admin.css">
+    <link rel="stylesheet" href="assets/css/splash.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"
+        integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
+    <script type="module" src="assets/js/main.js"></script>
+</head>
+
+<body>
+    <!-- ================= ЭКРАН ВХОДА ================= -->
+    <div id="splashScreen" class="splash-screen">
+        <div class="splash-card">
+            <h1 class="splash-title" data-i18n="gameTitle">Юный Навигатор</h1>
+
+            <div id="splashLoginForm" class="hidden">
+                <h2 class="splash-subtitle">Вход в аккаунт</h2>
+                <div class="profile-section">
+                    <label for="splashLoginInput" data-i18n="login">Логин</label>
+                    <input type="text" id="splashLoginInput" placeholder="Ваш логин" autocomplete="username" autocapitalize="off">
+                </div>
+                <div class="profile-section">
+                    <label for="splashPasswordInput" data-i18n="password">Пароль</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="splashPasswordInput" placeholder="******" autocomplete="current-password">
+                        <i id="toggleSplashPassword" class="fas fa-eye password-toggle" role="button" aria-label="Показать пароль"></i>
+                    </div>
+                </div>
+                <div id="splashLoginError" class="warning hidden" role="alert"></div>
+                <button id="splashLoginBtn" type="button" class="btn-save-profile btn-full" data-i18n="loginAction">Войти</button>
+                <div class="splash-links">
+                    <span data-i18n="noAccount">Нет аккаунта?</span>
+                    <a href="#" id="splashRegisterLink" data-i18n="registerLink">Зарегистрироваться</a>
+                </div>
+                <div class="splash-links">
+                    <a href="#" id="splashGuestLink" data-i18n="playAsGuest">Играть как гость</a>
+                </div>
+            </div>
+
+            <div id="splashLoading" class="splash-loading">
+                <div class="splash-spinner"></div>
+                <p>Загрузка…</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ГЛАВНОЕ МЕНЮ ================= -->
+    <div id="mainMenu" class="screen active">
+        <div class="menu-header">
+            <button id="profileBtn" type="button" class="profile-btn">
+                <i class="fas fa-user-circle"></i>
+                <span id="profileName">Гость</span>
+            </button>
+
+            <div class="menu-container-right">
+                <button id="musicToggleBtn" type="button" class="round-icon-btn" aria-pressed="false" title="Музыка выключена">
+                    <i class="fas fa-volume-mute"></i>
+                </button>
+                <button id="fullscreenToggleBtn" type="button" class="round-icon-btn" title="На весь экран">
+                    <i class="fas fa-expand"></i>
+                </button>
+                <button id="rightMenuBtn" type="button" class="icon-btn glow-effect hidden" aria-label="Меню ролей">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M3 4H21V6H3V4ZM3 11H21V13H3V11ZM3 18H21V20H3V18Z"></path></svg>
+                </button>
+                <div id="rightMenuDropdown" class="dropdown-content hidden"></div>
+            </div>
+        </div>
+
+        <button id="feedbackBtn" type="button" class="floating-feedback-btn" title="Обратная связь">
+            <i class="fas fa-comment-dots"></i>
+        </button>
+
+        <div class="hero-content">
+            <div class="game-title">
+                <span class="title-gradient" data-i18n="gameTitle">Юный Навигатор</span>
+            </div>
+            <p class="game-subtitle" data-i18n="gameSubtitle">Исследуй мир, ставь рекорды.</p>
+
+            <div class="menu-actions">
+                <button id="startGameBtn" type="button" class="btn-start-game">
+                    <div class="btn-glow"></div>
+                    <i class="fas fa-rocket"></i>
+                    <span data-i18n="startGame">ИГРАТЬ</span>
+                </button>
+                <button id="quickStartBtn" type="button" class="btn-menu-styled">
+                    <i class="fas fa-bolt"></i>
+                    <span data-i18n="quickStart">БЫСТРЫЙ СТАРТ</span>
+                </button>
+                <button id="openStatisticsBtn" type="button" class="btn-menu-styled">
+                    <i class="fas fa-chart-bar"></i>
+                    <span data-i18n="statsTitle">СТАТИСТИКА</span>
+                </button>
+                <button id="openAboutBtn" type="button" class="btn-menu-styled">
+                    <i class="fas fa-info-circle"></i>
+                    <span data-i18n="aboutUs">О НАС</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= НАСТРОЙКИ ПАРТИИ ================= -->
+    <div id="gameSetupScreen" class="screen">
+        <div class="container">
+            <button type="button" class="back-btn" id="backFromSetupBtn">
+                <i class="fas fa-arrow-left"></i>
+                <span data-i18n="back">Назад</span>
+            </button>
+
+            <h2 class="screen-title">
+                <i class="fas fa-sliders-h"></i>
+                <span data-i18n="gameSettingsTitle">НОВАЯ ИГРА</span>
+            </h2>
+
+            <div class="setup-content">
+                <div class="setup-section">
+                    <h3><i class="fas fa-layer-group"></i> <span data-i18n="difficulty">СЛОЖНОСТЬ</span></h3>
+                    <div class="difficulty-selector">
+                        <button id="diffPrevBtn" type="button" class="btn-secondary diff-arrow" aria-label="Легче"><i class="fas fa-chevron-left"></i></button>
+                        <span id="difficultyLabel" class="diff-label">Нормально</span>
+                        <button id="diffNextBtn" type="button" class="btn-secondary diff-arrow" aria-label="Сложнее"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="setup-section">
+                    <h3><i class="fas fa-globe"></i> <span data-i18n="gameContinents">РЕГИОНЫ</span></h3>
+                    <div class="continents-grid">
+                        <label class="continent-option">
+                            <input type="checkbox" name="continent" value="europe" checked>
+                            <div class="continent-card"><i class="fas fa-earth-europe"></i><span data-i18n="europe">Европа</span></div>
+                        </label>
+                        <label class="continent-option">
+                            <input type="checkbox" name="continent" value="asia" checked>
+                            <div class="continent-card"><i class="fas fa-earth-asia"></i><span data-i18n="asia">Азия</span></div>
+                        </label>
+                        <label class="continent-option">
+                            <input type="checkbox" name="continent" value="africa" checked>
+                            <div class="continent-card"><i class="fas fa-earth-africa"></i><span data-i18n="africa">Африка</span></div>
+                        </label>
+                        <label class="continent-option">
+                            <input type="checkbox" name="continent" value="north_america" checked>
+                            <div class="continent-card"><i class="fas fa-earth-americas"></i><span data-i18n="north_america">Сев. Америка</span></div>
+                        </label>
+                        <label class="continent-option">
+                            <input type="checkbox" name="continent" value="south_america" checked>
+                            <div class="continent-card"><i class="fas fa-earth-americas"></i><span data-i18n="south_america">Юж. Америка</span></div>
+                        </label>
+                        <label class="continent-option">
+                            <input type="checkbox" name="continent" value="oceania" checked>
+                            <div class="continent-card"><i class="fas fa-earth-oceania"></i><span data-i18n="oceania">Океания</span></div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="setup-section">
+                    <h3><i class="fas fa-gamepad"></i> <span data-i18n="gameMode">РЕЖИМ</span></h3>
+                    <div class="game-mode-options">
+                        <label class="mode-option">
+                            <input type="radio" name="gameMode" value="capitalByCountry" checked>
+                            <div class="mode-card">
+                                <i class="fas fa-landmark"></i>
+                                <h4 data-i18n="modeCapitalByCountry">Угадай столицу</h4>
+                                <p data-i18n="descCapitalByCountry">Выбери столицу по стране</p>
+                            </div>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="gameMode" value="countryByCapital">
+                            <div class="mode-card">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <h4 data-i18n="modeCountryByCapital">Найти на карте</h4>
+                                <p data-i18n="descCountryByCapital">Укажи страну на карте по столице</p>
+                            </div>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="gameMode" value="countryByCapitalText">
+                            <div class="mode-card">
+                                <i class="fas fa-globe"></i>
+                                <h4 data-i18n="modeCountryByCapitalText">Угадай страну</h4>
+                                <p data-i18n="descCountryByCapitalText">Выбери страну по столице</p>
+                            </div>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="gameMode" value="theMost">
+                            <div class="mode-card">
+                                <i class="fas fa-star"></i>
+                                <h4 data-i18n="modeTheMost">Самый-самый</h4>
+                                <p data-i18n="descTheMost">Найди рекордсмена на карте</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="setup-section">
+                    <h3><i class="fas fa-question-circle"></i> <span data-i18n="questions">ВОПРОСЫ</span></h3>
+                    <div class="questions-options">
+                        <label class="question-option"><input type="radio" name="questionCount" value="10" checked><span>10</span><small data-i18n="quick">Быстро</small></label>
+                        <label class="question-option"><input type="radio" name="questionCount" value="20"><span>20</span><small data-i18n="short">Коротко</small></label>
+                        <label class="question-option"><input type="radio" name="questionCount" value="40"><span>40</span><small data-i18n="medium">Средне</small></label>
+                        <label class="question-option"><input type="radio" name="questionCount" value="80"><span>80</span><small data-i18n="long">Длинно</small></label>
+                        <label class="question-option"><input type="radio" name="questionCount" value="all"><span data-i18n="all">Все</span><small>∞</small></label>
+                    </div>
+                </div>
+
+                <div class="setup-section">
+                    <h3><i class="fas fa-clock"></i> <span data-i18n="timer">ТАЙМЕР</span></h3>
+                    <!-- Варианты таймера зависят от сложности и создаются в JS -->
+                    <div class="timer-options" id="timerContainer"></div>
+                </div>
+
+                <button id="startGameWithParamsBtn" type="button" class="btn-start">
+                    <i class="fas fa-rocket"></i>
+                    <span data-i18n="startGameAction">ПОЕХАЛИ!</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ИГРА ================= -->
+    <div id="gameScreen" class="screen">
+        <div class="game-container">
+            <div class="game-header">
+                <button class="pause-btn" id="pauseGameBtn" type="button" aria-label="Пауза"><i class="fas fa-pause"></i></button>
+                <div class="game-info">
+                    <div class="game-stats-bar">
+                        <div class="stat"><i class="fas fa-check-circle"></i><span id="correctCount">0</span></div>
+                        <div class="stat"><i class="fas fa-question-circle"></i><span id="currentQuestion">1</span>/<span id="totalQuestions">10</span></div>
+                        <div class="stat timer"><i class="fas fa-clock"></i><span id="timerDisplay">15</span></div>
+                    </div>
+                    <div class="progress-container"><div id="progressBar" class="progress-bar"></div></div>
+                </div>
+            </div>
+
+            <div class="game-content">
+                <div class="game-map">
+                    <div id="map"></div>
+                    <div class="map-controls">
+                        <button id="zoomInBtn" type="button" class="map-btn" aria-label="Приблизить"><i class="fas fa-search-plus"></i></button>
+                        <button id="zoomOutBtn" type="button" class="map-btn" aria-label="Отдалить"><i class="fas fa-search-minus"></i></button>
+                        <button id="resetViewBtn" type="button" class="map-btn" aria-label="Весь мир"><i class="fas fa-globe-americas"></i></button>
+                    </div>
+                </div>
+
+                <div class="game-question">
+                    <div id="questionText" class="question-text"></div>
+
+                    <div id="countryFlagContainer" class="flag-container hidden">
+                        <div class="country-flag"><img id="countryFlagImg" alt="" width="320" height="213"></div>
+                        <div id="countryName" class="country-name"></div>
+                    </div>
+
+                    <div id="capitalHint" class="capital-hint hidden">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="capitalHintText"></span>
+                    </div>
+
+                    <div id="answerOptions" class="answer-grid hidden"></div>
+
+                    <button id="skipQuestionBtn" type="button" class="btn-skip">
+                        <i class="fas fa-forward"></i>
+                        <span data-i18n="skipQuestion">Пропустить вопрос</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ПАУЗА ================= -->
+    <div id="pauseScreen" class="screen">
+        <div class="container">
+            <h2 class="screen-title"><i class="fas fa-pause"></i> <span data-i18n="pauseTitle">ПАУЗА</span></h2>
+            <div class="pause-content">
+                <div class="pause-actions">
+                    <button id="resumeGameBtn" type="button" class="pause-action-btn primary"><i class="fas fa-play"></i> <span data-i18n="resume">ПРОДОЛЖИТЬ</span></button>
+                    <button id="restartGameBtn" type="button" class="pause-action-btn"><i class="fas fa-redo"></i> <span data-i18n="restart">ЗАНОВО</span></button>
+                    <button id="quitToMenuFromPauseBtn" type="button" class="pause-action-btn danger"><i class="fas fa-home"></i> <span data-i18n="mainMenu">МЕНЮ</span></button>
+                </div>
+
+                <div class="pause-stats">
+                    <div class="pause-stat"><i class="fas fa-check-circle"></i><div><span data-i18n="score">Очки</span><strong id="pauseScore">0</strong></div></div>
+                    <div class="pause-stat"><i class="fas fa-clock"></i><div><span data-i18n="timePlayed">Время</span><strong id="pauseTime">0с</strong></div></div>
+                    <div class="pause-stat"><i class="fas fa-chart-pie"></i><div><span data-i18n="progress">Прогресс</span><strong id="pauseProgress">0%</strong></div></div>
+                </div>
+
+                <div class="pause-anti-cheat">
+                    <div class="pause-stat"><i class="fas fa-hourglass-half"></i><div><span data-i18n="pauseTime">Время в паузе</span><strong id="pauseValidityTimer">0с</strong></div></div>
+                    <div class="pause-stat"><i class="fas fa-shield-alt"></i><div><span data-i18n="pauseStatus">Статус</span><strong id="pauseValidityStatus"></strong></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ИТОГИ ================= -->
+    <div id="resultScreen" class="screen">
+        <div class="container">
+            <h2 class="screen-title"><i class="fas fa-trophy"></i> <span data-i18n="resultsTitle">ФИНАЛ</span></h2>
+            <div class="results-content">
+                <div class="score-circle">
+                    <div class="score-display"><span id="resultScore">0</span>/<span id="resultTotal">0</span></div>
+                    <div id="resultPercentage" class="score-percentage">0%</div>
+                </div>
+                <div class="results-stats">
+                    <div class="result-stat correct"><i class="fas fa-check"></i><div><span data-i18n="correctAnswers">Верно</span><strong id="correctAnswers">0</strong></div></div>
+                    <div class="result-stat wrong"><i class="fas fa-times"></i><div><span data-i18n="wrongAnswers">Ошибки</span><strong id="wrongAnswers">0</strong></div></div>
+                    <div class="result-stat time"><i class="fas fa-clock"></i><div><span data-i18n="time">Время</span><strong><span id="totalTime">0</span>с</strong></div></div>
+                </div>
+                <div class="results-message" id="resultMessage"></div>
+                <div class="results-actions">
+                    <button id="playAgainBtn" type="button" class="btn-play-again"><i class="fas fa-redo"></i> <span data-i18n="playAgain">ЕЩЁ РАЗ</span></button>
+                    <button id="backToMenuFromResultBtn" type="button" class="btn-main-menu"><i class="fas fa-home"></i> <span data-i18n="mainMenu">МЕНЮ</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= УВЕДОМЛЕНИЯ И МУЗЫКА ================= -->
+    <div id="notification" class="notification" role="status" aria-live="polite">
+        <div class="notification-content">
+            <i id="notificationIcon" class="fas fa-info-circle"></i>
+            <span id="notificationText"></span>
+        </div>
+    </div>
+    <!-- Музыка не загружается и не играет, пока игрок не нажмёт кнопку в меню -->
+    <audio id="bgMusic" preload="none"></audio>
+
+    <!-- ================= МОДАЛЬНЫЕ ОКНА ================= -->
+    <div id="feedbackModal" class="modal hidden">
+        <div class="modal-content">
+            <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
+            <h2 data-i18n="feedbackTitle">Обратная связь</h2>
+            <p class="modal-hint" data-i18n="feedbackDesc">Нашли баг или есть идея? Напишите нам!</p>
+            <div class="profile-section">
+                <textarea id="feedbackMessageInput" class="feedback-textarea" rows="5" maxlength="2000" data-i18n-placeholder="messagePlaceholder"></textarea>
+            </div>
+            <div id="feedbackError" class="warning hidden" role="alert"></div>
+            <button id="sendFeedbackBtn" type="button" class="btn-save-profile"><i class="fas fa-paper-plane"></i> <span data-i18n="send">Отправить</span></button>
+        </div>
+    </div>
+
+    <div id="loginModal" class="modal hidden">
+        <div class="modal-content">
+            <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
+            <h2 data-i18n="loginTitle">Вход</h2>
+            <div class="profile-section">
+                <label for="loginUsernameInput" data-i18n="login">Логин</label>
+                <input type="text" id="loginUsernameInput" autocomplete="username" autocapitalize="off" data-i18n-placeholder="login">
+            </div>
+            <div class="profile-section">
+                <label for="loginPasswordInput" data-i18n="password">Пароль</label>
+                <div class="input-wrapper">
+                    <input type="password" id="loginPasswordInput" placeholder="******" autocomplete="current-password">
+                    <i id="toggleLoginPassword" class="fas fa-eye password-toggle" role="button" aria-label="Показать пароль"></i>
+                </div>
+            </div>
+            <div id="loginError" class="warning hidden" role="alert"></div>
+            <button id="performLoginBtn" type="button" class="btn-save-profile" data-i18n="loginAction">Войти</button>
+            <div class="splash-links">
+                <span data-i18n="noAccount">Нет аккаунта?</span>
+                <a href="#" id="openRegisterLink" data-i18n="registerLink">Зарегистрироваться</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal hidden">
+        <div class="modal-content">
+            <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
+            <h2 data-i18n="registerTitle">Регистрация</h2>
+            <div class="profile-section">
+                <label for="regNicknameInput" data-i18n="nickname">Имя</label>
+                <input type="text" id="regNicknameInput" maxlength="30" autocomplete="nickname" placeholder="Имя игрока">
+            </div>
+            <div class="profile-section">
+                <label for="regLoginInput">Логин (латиница, цифры, _)</label>
+                <input type="text" id="regLoginInput" maxlength="30" autocomplete="username" autocapitalize="off" placeholder="login">
+            </div>
+            <div class="profile-section">
+                <label for="regClassNumber" data-i18n="class">Класс</label>
+                <div class="class-selector">
+                    <select id="regClassNumber"></select>
+                    <select id="regClassLetter" aria-label="Буква класса"></select>
+                </div>
+            </div>
+            <div class="profile-section">
+                <label for="regPasswordInput" data-i18n="password">Пароль</label>
+                <div class="input-wrapper">
+                    <input type="password" id="regPasswordInput" placeholder="минимум 6 символов" autocomplete="new-password">
+                    <i id="toggleRegPassword" class="fas fa-eye password-toggle" role="button" aria-label="Показать пароль"></i>
+                </div>
+            </div>
+            <div class="profile-section">
+                <label for="regPasswordConfirmInput" data-i18n="confirmPassword">Повторите пароль</label>
+                <input type="password" id="regPasswordConfirmInput" placeholder="******" autocomplete="new-password">
+            </div>
+            <div id="registerError" class="warning hidden" role="alert"></div>
+            <button id="performRegisterBtn" type="button" class="btn-save-profile" data-i18n="registerAction">Зарегистрироваться</button>
+        </div>
+    </div>
+
+    <div id="profileModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="profile-header">
+                <h2 class="profile-title">Профиль</h2>
+                <button type="button" class="btn-close" data-close aria-label="Закрыть">✕</button>
+            </div>
+            <div class="profile-info">
+                <i class="fas fa-user-circle profile-avatar"></i>
+                <div class="profile-name-line">
+                    <h2 id="profileNickname"></h2>
+                    <span id="profileClass" class="badge-class hidden"></span>
+                </div>
+                <span id="profileLogin" class="profile-login-small"></span>
+            </div>
+            <div class="profile-actions">
+                <button id="btnHistory" type="button" class="btn-menu btn-gradient">История игр</button>
+                <button id="btnLeaderboard" type="button" class="btn-menu btn-gradient">Таблица лидеров</button>
+                <button id="btnLogout" type="button" class="btn-menu btn-danger">Выйти</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="leaderboardModal" class="modal hidden">
+        <div class="modal-content leaderboard-content">
+            <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
+            <div class="leaderboard-title-container">
+                <button id="refreshLeaderboardBtn" type="button" class="btn-icon-small" title="Обновить"><i class="fas fa-sync-alt"></i></button>
+                <h2 class="leaderboard-title"><i class="fas fa-globe"></i> <span id="leaderboardTitleText">Таблица лидеров</span></h2>
+            </div>
+
+            <div class="leaderboard-controls">
+                <div class="lb-dropdown-container mode-dropdown">
+                    <button type="button" class="lb-dropdown-btn" id="lbModeBtn"><span>Все</span> <i class="fas fa-chevron-right"></i></button>
+                    <div class="lb-dropdown-menu expand-right" id="lbModeMenu">
+                        <button type="button" class="lb-filter-btn active" data-mode="all" data-i18n="all">Все</button>
+                        <button type="button" class="lb-filter-btn" data-mode="capitalByCountry" data-i18n="modeCapitalByCountry">Угадай столицу</button>
+                        <button type="button" class="lb-filter-btn" data-mode="countryByCapital" data-i18n="modeCountryByCapital">Найти на карте</button>
+                        <button type="button" class="lb-filter-btn" data-mode="countryByCapitalText" data-i18n="modeCountryByCapitalText">Угадай страну</button>
+                        <button type="button" class="lb-filter-btn" data-mode="theMost" data-i18n="modeTheMost">Самый-самый</button>
+                    </div>
+                </div>
+                <div class="lb-spacer"></div>
+                <div class="lb-dropdown-container diff-dropdown">
+                    <button type="button" class="lb-dropdown-btn" id="lbDiffBtn"><i class="fas fa-chevron-left"></i> <span>Все</span></button>
+                    <div class="lb-dropdown-menu expand-left" id="lbDiffMenu">
+                        <button type="button" class="lb-filter-btn active" data-diff="all" data-i18n="all">Все</button>
+                        <button type="button" class="lb-filter-btn" data-diff="easy" data-i18n="diffEasy">Легко</button>
+                        <button type="button" class="lb-filter-btn" data-diff="normal" data-i18n="diffNormal">Нормально</button>
+                        <button type="button" class="lb-filter-btn" data-diff="hard" data-i18n="diffHard">Сложно</button>
+                        <button type="button" class="lb-filter-btn" data-diff="extreme" data-i18n="diffExtreme">Экстрим</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="leaderboard-header-row">
+                <div class="lb-col rank">#</div>
+                <div class="lb-col player" data-i18n="player">Игрок</div>
+                <div class="lb-col score" data-i18n="score">Очки</div>
+                <div class="lb-col time" data-i18n="time">Время</div>
+                <div class="lb-col games" data-i18n="games">Игр</div>
+                <div class="lb-col record" data-i18n="record">Рекорд</div>
+            </div>
+
+            <div class="leaderboard-scroll-area">
+                <table id="leaderboardTable"></table>
+                <div id="leaderboardLoading" class="hidden"><i class="fas fa-spinner fa-spin"></i></div>
+            </div>
+            <div id="leaderboardFooter" class="sticky-footer hidden"></div>
+        </div>
+    </div>
+
+    <div id="historyModal" class="modal hidden">
+        <div class="modal-content">
+            <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
+            <h2 data-i18n="historyTitle">ИСТОРИЯ ИГР</h2>
+            <div id="historyList" class="history-container"></div>
+            <button type="button" class="btn-secondary btn-full" id="closeHistoryBtn"><i class="fas fa-arrow-left"></i> <span data-i18n="back">Назад</span></button>
+        </div>
+    </div>
+
+    <div id="roleModal" class="modal hidden">
+        <div class="modal-content role-modal-content">
+            <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
+            <h2 id="roleModalTitle" class="screen-title">Роль</h2>
+            <div id="roleModalContent" class="role-content"></div>
+        </div>
+    </div>
+
+    <div id="statisticsModal" class="modal hidden">
+        <div class="modal-content stats-modal-content">
+            <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
+            <h2 class="modal-centered-title" data-i18n="statsTitle">СТАТИСТИКА</h2>
+            <p id="statsGuestNote" class="modal-hint hidden" data-i18n="guestStatsNote"></p>
+            <div class="stats-list-container">
+                <div class="stat-list-item"><span data-i18n="totalTime">Время в игре</span><strong class="c-purple" id="statFullTime">0с</strong></div>
+                <div class="stat-list-item"><span data-i18n="totalGames">Всего игр</span><strong class="c-cyan" id="statFullGames">0</strong></div>
+                <div class="stat-list-item"><span data-i18n="statRecord">Рекорд</span><strong class="c-gold" id="statBestScore">0</strong></div>
+                <div class="stat-list-item"><span data-i18n="totalCorrect">Всего верно</span><strong class="c-green" id="statFullCorrect">0</strong></div>
+                <div class="stat-list-item"><span data-i18n="totalWrong">Всего неверно</span><strong class="c-red" id="statFullWrong">0</strong></div>
+            </div>
+            <h4 data-i18n="regionSuccess">Успешность по регионам</h4>
+            <div class="region-table-wrap">
+                <table id="regionStatsTable" class="region-table">
+                    <thead><tr><th data-i18n="region">Регион</th><th data-i18n="success">Успех</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="aboutModal" class="modal hidden">
+        <div class="modal-content about-modal-content">
+            <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
+            <h2 class="screen-title modal-centered-title"><i class="fas fa-info-circle"></i> <span data-i18n="aboutUsTitle">О НАС</span></h2>
+            <div class="about-content">
+                <div class="about-section"><h3 data-i18n="founders">Основатель</h3><p data-i18n="foundersText"></p></div>
+                <div class="about-section"><h3 data-i18n="programmers">Программисты</h3><p data-i18n="programmersText"></p></div>
+                <div class="about-section"><h3 data-i18n="betaTesters">Бета-тестеры</h3><p data-i18n="betaTestersText"></p></div>
+                <div class="about-section"><h3 data-i18n="specialThanks">Отдельное спасибо</h3><p data-i18n="specialThanksText"></p></div>
+            </div>
+            <div class="about-version">Юный Навигатор <span id="aboutVersionDisplay"></span></div>
+        </div>
+    </div>
+</body>
+
+</html>
