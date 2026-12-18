@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sehriyospace.uz/geogator/sitemap.xml
+Sitemap: https://firstvoid.github.io/geogator/sitemap.xml
