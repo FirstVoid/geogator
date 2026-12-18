@@ -153,8 +153,7 @@ a:hover {
 }
 
 /* Фирменная полоса сверху экранов */
-.screen::before,
-.splash-screen::before {
+.screen::before {
     content: '';
     position: sticky;
     top: 0;

@@ -45,54 +45,12 @@
 </head>
 
 <body>
-    <!-- ================= ЭКРАН ВХОДА ================= -->
-    <div id="splashScreen" class="splash-screen">
-        <div class="splash-layout">
-        <div class="decor-pattern left" aria-hidden="true"></div>
-        <div class="decor-pattern right" aria-hidden="true"></div>
-        <div class="splash-card">
-            <img class="splash-emblem" src="assets/img/sehriyo/emblem.webp" alt="SEHRIYO" width="96" height="96">
-            <h1 class="splash-title" data-i18n="gameTitle">Юный Навигатор</h1>
-
-            <div id="splashLoginForm" class="hidden">
-                <h2 class="splash-subtitle">Вход в аккаунт</h2>
-                <div class="profile-section">
-                    <label for="splashLoginInput" data-i18n="login">Логин</label>
-                    <input type="text" id="splashLoginInput" placeholder="Ваш логин" autocomplete="username" autocapitalize="off">
-                </div>
-                <div class="profile-section">
-                    <label for="splashPasswordInput" data-i18n="password">Пароль</label>
-                    <div class="input-wrapper">
-                        <input type="password" id="splashPasswordInput" placeholder="******" autocomplete="current-password">
-                        <i id="toggleSplashPassword" class="fas fa-eye password-toggle" role="button" aria-label="Показать пароль"></i>
-                    </div>
-                </div>
-                <div id="splashLoginError" class="warning hidden" role="alert"></div>
-                <button id="splashLoginBtn" type="button" class="btn-save-profile btn-full" data-i18n="loginAction">Войти</button>
-                <div class="splash-links">
-                    <span data-i18n="noAccount">Нет аккаунта?</span>
-                    <a href="#" id="splashRegisterLink" data-i18n="registerLink">Зарегистрироваться</a>
-                </div>
-                <div class="splash-links splash-guest">
-                    <a href="#" id="splashGuestLink"><i class="fas fa-user-astronaut"></i> <span data-i18n="playAsGuest">Играть как гость</span></a>
-                </div>
-            </div>
-
-            <div id="splashLoading" class="splash-loading">
-                <div class="splash-spinner"></div>
-                <p>Загрузка…</p>
-            </div>
-        </div>
-        <img class="mascot splash-mascot" src="assets/img/sehriyo/wave.webp" alt="" width="170" height="180">
-        </div>
-    </div>
-
     <!-- ================= ГЛАВНОЕ МЕНЮ ================= -->
     <div id="mainMenu" class="screen active">
         <div class="menu-header">
             <button id="profileBtn" type="button" class="profile-btn">
                 <i class="fas fa-user-circle"></i>
-                <span id="profileName">Гость</span>
+                <span id="profileName">Войти</span>
             </button>
 
             <img class="menu-brand" src="assets/img/sehriyo/wordmark.webp" alt="SEHRIYO" width="123" height="26">
@@ -406,13 +364,17 @@
         </div>
     </div>
 
+    <!-- Вход необязателен: окно открывается из кнопки профиля -->
     <div id="loginModal" class="modal hidden">
-        <div class="modal-content">
+        <div class="auth-wrap">
+        <div class="modal-content auth-card">
             <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
-            <h2 data-i18n="loginTitle">Вход</h2>
+            <img class="auth-emblem" src="assets/img/sehriyo/emblem.webp" alt="SEHRIYO" width="84" height="84">
+            <h2 class="modal-centered-title">Вход в аккаунт</h2>
+            <p class="modal-hint auth-hint">Войдите, чтобы статистика сохранялась и вы попали в таблицу лидеров своего класса. Играть можно и без аккаунта.</p>
             <div class="profile-section">
                 <label for="loginUsernameInput" data-i18n="login">Логин</label>
-                <input type="text" id="loginUsernameInput" autocomplete="username" autocapitalize="off" data-i18n-placeholder="login">
+                <input type="text" id="loginUsernameInput" autocomplete="username" autocapitalize="off" placeholder="Ваш логин">
             </div>
             <div class="profile-section">
                 <label for="loginPasswordInput" data-i18n="password">Пароль</label>
@@ -423,17 +385,23 @@
             </div>
             <div id="loginError" class="warning hidden" role="alert"></div>
             <button id="performLoginBtn" type="button" class="btn-save-profile" data-i18n="loginAction">Войти</button>
-            <div class="splash-links">
+            <div class="auth-links">
                 <span data-i18n="noAccount">Нет аккаунта?</span>
                 <a href="#" id="openRegisterLink" data-i18n="registerLink">Зарегистрироваться</a>
             </div>
+            <div class="auth-links auth-guest">
+                <a href="#" data-close><i class="fas fa-user-astronaut"></i> <span data-i18n="continueAsGuest">Продолжить как гость</span></a>
+            </div>
+        </div>
+        <img class="mascot auth-mascot" src="assets/img/sehriyo/wave.webp" alt="" width="160" height="169">
         </div>
     </div>
 
     <div id="registerModal" class="modal hidden">
         <div class="modal-content">
             <button type="button" class="close" data-close aria-label="Закрыть">&times;</button>
-            <h2 data-i18n="registerTitle">Регистрация</h2>
+            <img class="mascot modal-mascot" src="assets/img/sehriyo/smart.webp" alt="" width="92" height="129">
+            <h2 class="modal-centered-title" data-i18n="registerTitle">Регистрация</h2>
             <div class="profile-section">
                 <label for="regNicknameInput" data-i18n="nickname">Имя</label>
                 <input type="text" id="regNicknameInput" maxlength="30" autocomplete="nickname" placeholder="Имя игрока">
@@ -462,6 +430,10 @@
             </div>
             <div id="registerError" class="warning hidden" role="alert"></div>
             <button id="performRegisterBtn" type="button" class="btn-save-profile" data-i18n="registerAction">Зарегистрироваться</button>
+            <div class="auth-links">
+                <span data-i18n="haveAccount">Уже есть аккаунт?</span>
+                <a href="#" id="openLoginLink" data-i18n="loginAction">Войти</a>
+            </div>
         </div>
     </div>
 

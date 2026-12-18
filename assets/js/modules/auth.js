@@ -14,26 +14,39 @@ export const emptyStats = () => ({ totalGames: 0, totalCorrect: 0, totalWrong: 0
 
 const toEmail = (login) => `${login}@${LOGIN_EMAIL_DOMAIN}`;
 
+/** Понятный текст ошибки Supabase Auth. fallbackKey — текст для «обычной» ошибки 4xx. */
+function authErrorText(error, fallbackKey) {
+    const code = error.code || '';
+    const msg = error.message || '';
+    if (code === 'email_provider_disabled' || /email (logins|signups) are disabled/i.test(msg)) return t('authDisabled');
+    if (code === 'signup_disabled' || /signups not allowed/i.test(msg)) return t('registerDisabled');
+    if (code === 'email_not_confirmed' || /not confirmed/i.test(msg)) return t('emailNotConfirmed');
+    if (code === 'user_already_exists' || /already|registered|exists/i.test(msg)) return t('loginTaken');
+    if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || error.status === 429) return t('tooManyAttempts');
+    if (code === 'weak_password') return t('passwordTooShort');
+    if (!error.status || error.status >= 500) return t('connectionError');
+    return fallbackKey ? t(fallbackKey) : msg;
+}
+
 export const AuthMixin = {
+    /**
+     * Вход необязателен: меню открыто сразу, а сохранённая сессия проверяется в фоне.
+     * Пока идёт проверка, кнопка профиля показывает загрузку.
+     */
     async initAuth() {
         if (!db) {
-            this.hideSplash();
             this.showNotification(t('connectionError'), 'error');
             return;
         }
 
-        this.setSplashLoading(true);
+        this.setProfileLoading(true);
         try {
             const { data: { session } } = await db.auth.getSession();
             if (session?.user) await this.loadAccount(session.user.id);
         } catch (e) {
             console.error('Проверка сессии:', e);
-        }
-        if (this.user.id) {
-            this.hideSplash();
-        } else {
-            $('splashLoginInput').value = localStorage.getItem(STORAGE.login) || '';
-            this.setSplashLoading(false);
+        } finally {
+            this.setProfileLoading(false);
         }
 
         db.auth.onAuthStateChange((event, session) => {
@@ -137,7 +150,7 @@ export const AuthMixin = {
         try {
             const { data, error } = await db.auth.signInWithPassword({ email: toEmail(login), password });
             if (error) {
-                this.showError(errorEl, error.status && error.status < 500 ? t('loginFailed') : t('connectionError'));
+                this.showError(errorEl, authErrorText(error, 'loginFailed'));
                 return false;
             }
             this.showError(errorEl, '', false);
@@ -149,21 +162,26 @@ export const AuthMixin = {
         }
     },
 
-    async performSplashLogin() {
-        this.setSplashLoading(true);
-        const ok = await this.login($('splashLoginInput').value, $('splashPasswordInput').value, $('splashLoginError'));
-        if (ok) {
-            $('splashPasswordInput').value = '';
-            this.hideSplash();
-            this.showScreen('mainMenu');
-            this.showNotification(t('welcome'), 'success');
-        } else {
-            this.setSplashLoading(false);
-        }
+    /** Окно входа: подставляет последний логин и ставит курсор в нужное поле. */
+    openLoginModal() {
+        const loginInput = $('loginUsernameInput');
+        if (!loginInput.value) loginInput.value = localStorage.getItem(STORAGE.login) || '';
+        this.showError($('loginError'), '', false);
+        this.openModal('loginModal');
+        (loginInput.value ? $('loginPasswordInput') : loginInput).focus();
+    },
+
+    openRegisterModal() {
+        this.showError($('registerError'), '', false);
+        this.openModal('registerModal');
+        $('regNicknameInput').focus();
     },
 
     async performLogin() {
+        const btn = $('performLoginBtn');
+        btn.disabled = true;
         const ok = await this.login($('loginUsernameInput').value, $('loginPasswordInput').value, $('loginError'));
+        btn.disabled = false;
         if (ok) {
             $('loginPasswordInput').value = '';
             this.closeModal('loginModal');
@@ -219,10 +237,7 @@ export const AuthMixin = {
                 password: pass,
                 options: { data: { nickname: nick, class_name: `${classNum}-${classLetter}` } }
             });
-            if (error) {
-                const taken = /already|registered|exists/i.test(error.message);
-                return this.showError(errorEl, taken ? t('loginTaken') : error.message);
-            }
+            if (error) return this.showError(errorEl, authErrorText(error, null));
             this.showError(errorEl, '', false);
             ['regNicknameInput', 'regLoginInput', 'regPasswordInput', 'regPasswordConfirmInput'].forEach(id => { $(id).value = ''; });
 
@@ -230,9 +245,10 @@ export const AuthMixin = {
                 this.closeModal('registerModal');
                 this.showNotification(t('registerSuccess'), 'success');
             } else {
-                this.openModal('loginModal');
+                // Сессии нет — значит, в Supabase включено подтверждение почты.
                 $('loginUsernameInput').value = login;
-                this.showNotification(t('registerSuccessLogin'), 'success');
+                this.openLoginModal();
+                this.showError($('loginError'), t('emailNotConfirmed'));
             }
         } catch (e) {
             console.error('Ошибка регистрации:', e);
@@ -253,13 +269,24 @@ export const AuthMixin = {
 
     handleProfileClick() {
         if (this.user.id) this.openModal('profileModal');
-        else this.openModal('loginModal');
+        else this.openLoginModal();
+    },
+
+    setProfileLoading(loading) {
+        const btn = $('profileBtn');
+        btn.disabled = loading;
+        btn.classList.toggle('is-loading', loading);
+        if (loading) $('profileName').textContent = '…';
+        else this.updateProfileUI();
     },
 
     updateProfileUI() {
         const loggedIn = !!this.user.id;
         const nick = loggedIn ? (this.user.nickname || this.user.login) : t('guest');
-        $('profileName').textContent = nick;
+        // Гостю кнопка профиля предлагает войти.
+        $('profileName').textContent = loggedIn ? nick : t('loginAction');
+        $('profileBtn').classList.toggle('is-guest', !loggedIn);
+        $('profileBtn').title = loggedIn ? t('profile') : t('loginOrRegister');
         $('profileNickname').textContent = nick;
         $('profileLogin').textContent = loggedIn ? `@${this.user.login}` : '';
         const badge = $('profileClass');

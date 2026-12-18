@@ -27,19 +27,6 @@ export const UiMixin = {
         MODALS.forEach(id => this.closeModal(id));
     },
 
-    showSplash() {
-        $('splashScreen').classList.remove('hidden');
-    },
-
-    hideSplash() {
-        $('splashScreen').classList.add('hidden');
-    },
-
-    setSplashLoading(loading) {
-        $('splashLoginForm').classList.toggle('hidden', loading);
-        $('splashLoading').classList.toggle('hidden', !loading);
-    },
-
     showNotification(msg, type = 'info') {
         const n = $('notification');
         const icons = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-triangle', info: 'fa-info-circle' };
@@ -140,13 +127,6 @@ export const UiMixin = {
         const on = (id, handler, event = 'click') => $(id)?.addEventListener(event, handler);
         const onEnter = (ids, handler) => ids.forEach(id => on(id, e => { if (e.key === 'Enter') handler(); }, 'keydown'));
 
-        // Splash
-        on('splashLoginBtn', () => this.performSplashLogin());
-        onEnter(['splashLoginInput', 'splashPasswordInput'], () => this.performSplashLogin());
-        on('toggleSplashPassword', e => this.togglePasswordVisibility(e.currentTarget, 'splashPasswordInput'));
-        on('splashRegisterLink', e => { e.preventDefault(); this.hideSplash(); this.openModal('registerModal'); });
-        on('splashGuestLink', e => { e.preventDefault(); this.hideSplash(); });
-
         // Главное меню
         on('profileBtn', () => this.handleProfileClick());
         on('startGameBtn', () => this.openSetupScreen());
@@ -198,14 +178,19 @@ export const UiMixin = {
         // Модальные окна: крестики и клик по фону
         document.querySelectorAll('.modal').forEach(modal => {
             modal.addEventListener('click', e => {
-                if (e.target === modal || e.target.closest('[data-close]')) this.closeModal(modal.id);
+                if (e.target === modal || e.target.classList.contains('auth-wrap') || e.target.closest('[data-close]')) {
+                    e.preventDefault();
+                    this.closeModal(modal.id);
+                }
             });
         });
 
         // Формы
         on('performLoginBtn', () => this.performLogin());
         onEnter(['loginUsernameInput', 'loginPasswordInput'], () => this.performLogin());
-        on('openRegisterLink', e => { e.preventDefault(); this.openModal('registerModal'); });
+        on('openRegisterLink', e => { e.preventDefault(); this.openRegisterModal(); });
+        on('openLoginLink', e => { e.preventDefault(); this.openLoginModal(); });
+        onEnter(['regPasswordConfirmInput'], () => this.performRegister());
         on('toggleLoginPassword', e => this.togglePasswordVisibility(e.currentTarget, 'loginPasswordInput'));
         on('toggleRegPassword', e => this.togglePasswordVisibility(e.currentTarget, 'regPasswordInput'));
         on('performRegisterBtn', () => this.performRegister());

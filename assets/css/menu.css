@@ -2,118 +2,7 @@
    Экран входа и главное меню
    ========================================================= */
 
-/* ---------- Экран входа ---------- */
-
-.splash-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-    overflow-y: auto;
-    overflow-x: hidden;
-    background: var(--paper);
-}
-
-.splash-screen.hidden {
-    display: none;
-}
-
-.splash-layout {
-    min-height: calc(100% - 6px);
-    display: grid;
-    place-items: center;
-    padding: 32px 16px;
-    position: relative;
-}
-
-.splash-card {
-    position: relative;
-    z-index: 1;
-    width: min(420px, 100%);
-    padding: 36px 32px 28px;
-    border-radius: var(--radius-lg);
-    background: var(--white);
-    border: 2px solid var(--line);
-    box-shadow: var(--lift);
-    text-align: center;
-}
-
-.splash-emblem {
-    width: 96px;
-    height: 96px;
-    margin: 0 auto 14px;
-}
-
-.splash-title {
-    font-size: 2rem;
-    margin-bottom: 4px;
-}
-
-.splash-subtitle {
-    font-family: var(--font-body);
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--muted);
-    margin-bottom: 24px;
-}
-
-.splash-card .profile-section {
-    text-align: left;
-}
-
-.splash-links {
-    margin-top: 14px;
-    font-size: 0.92rem;
-    color: var(--muted);
-}
-
-.splash-links a {
-    margin-left: 4px;
-}
-
-.splash-guest {
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 2px dashed var(--line);
-}
-
-.splash-guest a {
-    color: var(--ink);
-}
-
-.splash-loading {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 0 6px;
-    color: var(--muted);
-    font-weight: 500;
-}
-
-.splash-spinner {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 5px solid var(--paper-dark);
-    border-top-color: var(--red);
-    border-right-color: var(--orange);
-    animation: spin 0.9s linear infinite;
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
-
-.splash-mascot {
-    position: absolute;
-    z-index: 2;
-    width: 170px;
-    left: calc(50% + 185px);
-    bottom: calc(50% - 240px);
-    transform: rotate(4deg);
-}
-
-/* Декоративный паттерн бренда по углам */
+/* Декоративный паттерн бренда */
 .decor-pattern {
     position: absolute;
     width: 300px;
@@ -121,17 +10,6 @@
     background: url('../img/sehriyo/pattern.svg') no-repeat center / contain;
     pointer-events: none;
     z-index: 0;
-}
-
-.decor-pattern.left {
-    left: -60px;
-    bottom: -120px;
-}
-
-.decor-pattern.right {
-    right: -70px;
-    top: -140px;
-    transform: rotate(180deg);
 }
 
 /* ---------- Главное меню ---------- */
@@ -519,10 +397,6 @@
     .game-title {
         margin-top: 12px;
     }
-
-    .splash-mascot {
-        display: none;
-    }
 }
 
 @media (max-width: 600px) {
@@ -562,14 +436,6 @@
     .btn-menu-styled i {
         width: 34px;
         height: 34px;
-    }
-
-    .splash-card {
-        padding: 28px 20px 22px;
-    }
-
-    .decor-pattern {
-        width: 200px;
     }
 
     .floating-feedback-btn {

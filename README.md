@@ -53,7 +53,7 @@ python -m http.server 8000
 ## Настройка Supabase
 
 1. Supabase → **SQL Editor** → выполнить файл [`supabase/schema.sql`](supabase/schema.sql) целиком.
-2. **Authentication → Sign In / Providers → Email**: выключить **Confirm email**. Вход идёт по логину, а адрес вида `login@hub.main` не настоящий.
+2. **Authentication → Sign In / Providers → Email**: сам способ **Email** должен быть **включён**, а внутри него **Confirm email** — **выключен**. Вход идёт по логину, а адрес вида `login@hub.main` не настоящий, письмо подтверждения на него не дойдёт.
 3. Зарегистрироваться на сайте и назначить себя администратором в SQL Editor:
    ```sql
    update public.global_profiles set role = 'admin' where login = 'ваш_логин';
