@@ -36,6 +36,7 @@ assets/
 supabase/schema.sql        таблицы, RLS и RPC для Supabase
 tools/build-geojson.py     сборка облегчённой карты из Natural Earth
 tools/build-map-labels.mjs точки русских подписей стран (запускать после build-geojson.py)
+tools/supabase-check.mjs   проверка Supabase на временном аккаунте qa_test_…, который удаляется в конце
 ```
 
 Оформление сделано по дизайн-системе SEHRIYO: Ubuntu для заголовков, Inter для текста, светлый фон, цвета бренда (красный, оранжевый, жёлтый, зелёный) и маскот.
@@ -60,6 +61,12 @@ python -m http.server 8000
    update public.global_profiles set role = 'admin' where login = 'ваш_логин';
    ```
    Остальные роли (учитель, тестер) админ потом выдаёт прямо в игре: меню справа → «Админ».
+4. Проверить базу: `node tools/supabase-check.mjs`. Скрипт регистрирует временный аккаунт `qa_test_…`, играет одну партию и удаляет аккаунт со всеми данными. Реальных игроков он не трогает.
+
+Логины `qa_test_…` зарезервированы для проверок: такие аккаунты скрыты из таблиц лидеров и могут удалить только самих себя. Если проверка оборвалась, найти остатки можно так:
+```sql
+select id, login, created_at from public.global_profiles where public.is_test_login(login);
+```
 
 Адрес проекта и publishable-ключ лежат в `assets/js/config.js`. Ключ публичный по замыслу Supabase. Данные защищают политики RLS:
 

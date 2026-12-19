@@ -4,8 +4,8 @@
 --  Как применить:
 --    1. Supabase → SQL Editor → New query → вставить ВЕСЬ файл → Run.
 --    2. Authentication → Sign In / Providers → Email:
---         выключить "Confirm email" (вход идёт по логину, почта вида
---         login@hub.main не настоящая, письмо подтверждения не дойдёт).
+--         способ Email включён, а "Confirm email" выключен (вход идёт по логину,
+--         почта вида login@hub.main не настоящая, письмо подтверждения не дойдёт).
 --    3. Зарегистрироваться на сайте, затем назначить себя админом:
 --         update public.global_profiles set role = 'admin' where login = 'ваш_логин';
 --
@@ -14,6 +14,9 @@
 --    * Статистику нельзя записать напрямую: только через start_game/finish_game,
 --      которые проверяют правдоподобие результата на сервере.
 --    * Профиль создаётся триггером; роль из метаданных регистрации игнорируется.
+--    * Тестовые аккаунты (логин начинается с qa_test_) сразу скрыты из таблиц
+--      лидеров и удаляют себя сами через delete_test_account(). Реальные
+--      аккаунты эта функция не трогает.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -99,6 +102,15 @@ as $$
     );
 $$;
 
+-- Логины тестовых аккаунтов: префикс qa_test_ (подчёркивания экранированы для LIKE).
+create or replace function public.is_test_login(p_login text)
+returns boolean
+language sql
+immutable
+as $$
+    select coalesce(p_login like 'qa\_test\_%', false);
+$$;
+
 -- Создание профиля и строки статистики при регистрации.
 -- Логин берётся из e-mail (login@hub.main), роль всегда 'user'.
 create or replace function public.handle_new_user()
@@ -116,10 +128,17 @@ begin
         v_nick := v_login;
     end if;
 
+    -- Тестовый аккаунт (tools/supabase-check.mjs): без класса и скрыт из таблиц лидеров,
+    -- чтобы реальные игроки и учителя его не видели.
+    if public.is_test_login(v_login) then
+        v_class := null;
+    end if;
+
     insert into public.global_profiles (id, login, nickname, class_name)
     values (new.id, v_login, v_nick, v_class);
 
-    insert into public.geogator_stats (user_id) values (new.id);
+    insert into public.geogator_stats (user_id, is_hidden_from_leaderboard)
+    values (new.id, public.is_test_login(v_login));
     return new;
 end;
 $$;
@@ -400,6 +419,34 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------
+-- 4a. Удаление тестового аккаунта (для автопроверок)
+-- ---------------------------------------------------------------------
+
+-- Тестовый аккаунт удаляет сам себя вместе со всеми данными: профиль, статистика,
+-- партии и отзывы удаляются каскадом. Для любого другого аккаунта — ошибка,
+-- поэтому данные реальных игроков через эту функцию удалить нельзя.
+create or replace function public.delete_test_account()
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    v_uid   uuid := auth.uid();
+    v_login text;
+begin
+    if v_uid is null then
+        raise exception 'Требуется вход';
+    end if;
+    select login into v_login from global_profiles where id = v_uid;
+    if not public.is_test_login(v_login) then
+        raise exception 'Удалять можно только тестовые аккаунты (qa_test_)';
+    end if;
+    delete from auth.users where id = v_uid;
+end;
+$$;
+
+-- ---------------------------------------------------------------------
 -- 5. Row Level Security и права
 -- ---------------------------------------------------------------------
 
@@ -461,6 +508,7 @@ revoke execute on function public.finish_game(uuid, integer, integer, jsonb) fro
 revoke execute on function public.admin_set_banned(uuid, boolean)           from public, anon;
 revoke execute on function public.admin_set_hidden(uuid, boolean)           from public, anon;
 revoke execute on function public.admin_set_role(uuid, text)                from public, anon;
+revoke execute on function public.delete_test_account()                     from public, anon;
 
 grant execute on function public.is_admin()                                 to authenticated;
 grant execute on function public.start_game(text, text, integer)            to authenticated;
@@ -468,3 +516,4 @@ grant execute on function public.finish_game(uuid, integer, integer, jsonb) to a
 grant execute on function public.admin_set_banned(uuid, boolean)            to authenticated;
 grant execute on function public.admin_set_hidden(uuid, boolean)            to authenticated;
 grant execute on function public.admin_set_role(uuid, text)                 to authenticated;
+grant execute on function public.delete_test_account()                      to authenticated;

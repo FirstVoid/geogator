@@ -222,6 +222,8 @@ export const AuthMixin = {
 
         if (!nick || !login || !pass || !confirm) return this.showError(errorEl, t('fillAllFields'));
         if (!LOGIN_RE.test(login)) return this.showError(errorEl, t('loginFormatError'));
+        // Префикс qa_test_ зарезервирован для автопроверок (tools/supabase-check.mjs).
+        if (login.startsWith('qa_test_')) return this.showError(errorEl, t('loginTaken'));
         if (nick.length < 2 || nick.length > 30 || NICK_FORBIDDEN.test(nick)) return this.showError(errorEl, t('nicknameFormatError'));
         if (pass.length < 6) return this.showError(errorEl, t('passwordTooShort'));
         if (pass !== confirm) return this.showError(errorEl, t('passwordMismatch'));
